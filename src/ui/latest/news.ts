@@ -77,7 +77,7 @@ export const ANNOUNCEMENTS: Announcement[] = [
     slug: "midterm-reading-2026",
     category: "學會公告",
     categoryEn: "Announcement",
-    title: "期中讀書會：帶一本書來學輔室吧",
+    title: "期中讀書會：帶本書來學輔室吧",
     titleEn: "Mid-Term Book Club: Bring a Book to the Lounge",
     author: "臺大圖資系學會",
     authorEn: "NTU LIS Student Association",
