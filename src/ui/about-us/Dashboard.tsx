@@ -8,7 +8,8 @@ import newsLogo from "@/imports/about-us/overview/NTULISSAlogo2.svg";
 //   放到 src/imports/about-us/overview/NTULISSAlogo.svg（檔名需一致；若用別的檔名，改下面這行的路徑即可）。
 import aboutLogo from "@/imports/about-us/overview/NTULISSAlogo.svg";
 import { Reveal, monoBold, monoSemi, useIsDesktop } from "../general/shared";
-import { ANNOUNCEMENTS } from "../latest/news.ts"; // NEWS 卡右上角紅點＝公告則數，跟公告列表自動對上
+import { ANNOUNCEMENTS } from "../latest/news.ts"; // NEWS 卡右上角紅點＝「新公告」則數，跟公告列表自動對上
+import { isNew } from "../latest/newsSearch"; // ★ 跟公告列表的「NEW」同一個判斷（NEW_DAYS 天內，預設 7 天）
 import { EVENTS, eventStart, isSchoolOnly, type CalEvent } from "../latest/events"; // 「下一場活動」倒數＝行事曆同一份資料
 import { defineText, useI18n } from "../i18n";
 
@@ -676,6 +677,9 @@ export default function Dashboard({ standalone = false }: { standalone?: boolean
   const nextEvent = getNextEvent();
   const nextName = nextEvent ? localize(nextEvent.event).title : tx.noEvent;
   const isDesktop = useIsDesktop();
+  // NEWS 卡紅點＝NEW_DAYS 天內（含今天）發布的新公告則數；0 則就不顯示紅點。
+  const today = new Date();
+  const newCount = ANNOUNCEMENTS.filter((a) => isNew(a.date, today)).length;
   return (
     // 版面外框：兩個版本（首頁捲動版 & 獨立頁 #/overview）共用同一套 → 整個 section 佔滿一屏（min-h-[100svh]），
     // 讓下面的格子在兩邊都是「完全相同的高度／大小」。
@@ -795,12 +799,15 @@ export default function Dashboard({ standalone = false }: { standalone?: boolean
                         .group:hover .news-badge { animation: none; transform: none; opacity: 1; }
                       }
                     `}</style>
-                    <span
-                      className="news-badge absolute -top-1.5 -right-1.5 rounded-full flex items-center justify-center text-white"
-                      style={{ width: "clamp(20px, 2.2vw, 30px)", height: "clamp(20px, 2.2vw, 30px)", background: "#E5484D", ...monoBold, fontSize: "clamp(10px, 1.1vw, 15px)", transformOrigin: "center" }}
-                    >
-                      {ANNOUNCEMENTS.length}
-                    </span>
+                    {/* ★ 沒有新公告（0 則）就不顯示紅點 */}
+                    {newCount > 0 && (
+                      <span
+                        className="news-badge absolute -top-1.5 -right-1.5 rounded-full flex items-center justify-center text-white"
+                        style={{ width: "clamp(20px, 2.2vw, 30px)", height: "clamp(20px, 2.2vw, 30px)", background: "#E5484D", ...monoBold, fontSize: "clamp(10px, 1.1vw, 15px)", transformOrigin: "center" }}
+                      >
+                        {newCount}
+                      </span>
+                    )}
                   </div>
                 </div>
                 <CardCaption en="NEWS" zh={tx.captions.news} />
