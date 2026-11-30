@@ -73,7 +73,7 @@ type SportInfo = {
 const SPORTS: Record<Sport, SportInfo> = {
   badminton: {
     icon: "lis-cup-badminton.svg",
-    date: "2026-11-17",
+    date: "2026-12-01", // 原 11/17，混雙補賽延到 12/1（二）
     time: "16:00",
     place: { zh: "臺大新體 1F 多功能球場", en: "1F, NTU Sports Center" },
     mapQuery: "臺大綜合體育館",
@@ -97,22 +97,16 @@ const SPORTS: Record<Sport, SportInfo> = {
         champion: "劉瑩茜",
         finalScore: "2:0",
       },
-      {
-        // 三隊循環賽
-        id: "md", zh: "男雙", en: "Men's Doubles", format: "list",
-        matches: [
-          { group: "A", a: { name: "已報名", members: "陳昫翰 & 陳品元" }, b: { name: "啊～是 Hung-You, LEE 來了", members: "曾柏翰 & 陳秉逸" } },
-        ],
-      },
+      // ⚠ 男雙賽事已取消，整個組別（含分頁）已移除
       {
         id: "xd", zh: "混雙", en: "Mixed Doubles", format: "list",
         matches: [
           {
             group: "A", a: { name: "喬治羽明治", members: "黃子芸 & 曾柏翰" }, b: { name: "資資", members: "蕭忻緹 & 陳品元" },
-            // 只打兩盤 1:1，下週補賽
+            // 只打兩盤 1:1，補賽延到 12/1（二）
             unfinished: true, score: "1:1",
-            note: "未完賽，預計下週二（11/24）進行補賽",
-            noteEn: "Unfinished. Make-up match scheduled for next Tuesday (11/24).",
+            note: "未完賽，延至 12/1（二）進行補賽",
+            noteEn: "Unfinished. Make-up match postponed to Tue., Dec. 1.",
           },
         ],
       },

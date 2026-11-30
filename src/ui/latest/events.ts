@@ -171,7 +171,7 @@ export const EVENTS: CalEvent[] = [
     title: "LIS Cup 小圖盃：羽球",
     titleEn: "LIS Cup: Badminton",
     date: "2026-11-17",
-    moreDates: ["2026-11-31"],
+    moreDates: ["2026-12-01"], // 混雙補賽（原 11/24，延到 12/1）
     time: "16:00",
     depts: ["sp"],
     service: "lis-cup",
