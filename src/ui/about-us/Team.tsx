@@ -54,9 +54,9 @@ const FIGURE_ADJUST = {
     y: "-8vh",
   },
   副會長: {
-    size: "clamp(650px, 70vh, 720px)",
-    x: "10px",
-    y: "-2vh",
+    size: "clamp(200px, 70vh, 520px)",
+    x: "-70px",
+    y: "-10vh",
   },
 };
 // 手機／平板（< 1024px）的人像大小與位置（電腦版仍用上面的 FIGURE_ADJUST，不受影響）

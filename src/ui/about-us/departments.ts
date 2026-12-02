@@ -25,7 +25,7 @@ export const DEPARTMENTS: Record<string, DeptData> = {
       { name: "劉以寬", nameEn: "Yi-Kuan, Liu", cls: "B14", title: "部長", titleEn: "Head", img: memImg("gen2"), photo: { zoom: 1.1 } },
     ],
     members: [
-      { n: "歐威霆", nEn: "Wei-Ting, Ou", c: "B14" },
+      { n: "歐威霆", nEn: "Wei-Ting, Ou", c: "B11" },
       { n: "龔林輝", nEn: "Lin-Hui, Kung", c: "B14" },
       { n: "楊子嫻", nEn: "Tzu-Hsien, Yang", c: "B15" },
     ],
@@ -76,10 +76,10 @@ export const DEPARTMENTS: Record<string, DeptData> = {
       "Join Academic Affairs to work on the course guide, alumni talks, the Azalea Festival exhibition and the department magazine — real skills from content planning to sharing knowledge. It's more than organizing resources: you'll help everyone find their way in study and career. Help define what LIS stands for — we just need you!",
     heads: [
       { name: "周家禾", nameEn: "Chia-Ho, Chou", cls: "B14", title: "部長", titleEn: "Head", img: memImg("aca1"), photo: { zoom: 0.8 } },
+      { name: "郭庭妤", nameEn: "Ting-Yu, Kuo", cls: "B14", title: "部長", titleEn: "Head", img: memImg("aca2"), photo: { zoom: 0.8 } },
     ],
     members: [
       { n: "許瑞米", nEn: "Jui-Mi, Hsu", c: "B14" },
-      { n: "郭庭妤", nEn: "Ting-Yu, Kuo", c: "B14" },
       { n: "陳明鈺", nEn: "Ming-Yu, Chen", c: "B14" },
       { n: "曾涵榆", nEn: "Han-Yu, Tseng", c: "B14" },
       { n: "徐子涵", nEn: "Tzu-Han, Hsu", c: "B15" },
@@ -106,7 +106,7 @@ export const DEPARTMENTS: Record<string, DeptData> = {
       { name: "葉家米", nameEn: "Chia-Mi, Yeh", cls: "B14", title: "部長", titleEn: "Head", img: memImg("ima1"), photo: { zoom: 0.8 }, },
     ],
     members: [
-      { n: "戴愷昀", nEn: "Kai-Yun, Tai", c: "B14" },
+      { n: "杜芸非", nEn: "Yun-Fei, Tu", c: "B14" },
       { n: "石馨予", nEn: "Hsin-Yu, Shih", c: "B14" },
       { n: "成書宇", nEn: "Shu-Yu, Cheng", c: "B15" },
       { n: "楊蕎憶", nEn: "Chiao-I, Yang", c: "B15" },
@@ -128,13 +128,15 @@ export const DEPARTMENTS: Record<string, DeptData> = {
     joinBlurbEn:
       "Join Sports and become the strongest support for our teams — organizing tournaments and managing team funding yourself. It's more than sports admin: you'll drive the department's sporting spirit and create memories on and off the court. Help ignite the LIS team spirit — we just need you!",
     heads: [
-      { name: "葛家妤", nameEn: "Chia-Yu, Ko", cls: "B14", title: "部長", titleEn: "Head", img: memImg("sp1"), photo: { zoom: 1.1 } },
-      { name: "張毓琳", nameEn: "Yu-Lin, Chang", cls: "B14", title: "部長", titleEn: "Head", img: memImg("sp2"), photo: { zoom: 1.1 } },
+      { name: "葛家妤", nameEn: "Chia-Yu, Ko", cls: "B14", title: "部長", titleEn: "Head", img: memImg("sp1"), photo: { zoom: 1.2 } },
+      { name: "張毓琳", nameEn: "Yu-Lin, Chang", cls: "B14", title: "部長", titleEn: "Head", img: memImg("sp2"), photo: { zoom: 0.5 } },
     ],
     members: [
       { n: "劉以寬", nEn: "Yi-Kuan, Liu", c: "B14" },
       { n: "于立恩", nEn: "Li-En, Yu", c: "B15" },
       { n: "黃致綺", nEn: "Chih-Chi, Huang", c: "B15" },
+      { n: "陳戀芊", nEn: "Lian-Qian, Chen", c: "B15" },
+      { n: "張品萱", nEn: "Pin-Xuan, Chang", c: "B15" },
     ],
   },
 };

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight, ArrowLeft } from "lucide-react";
-import { Reveal } from "../general/shared";
+import { Reveal, useIsDesktop } from "../general/shared";
+import { navigate } from "../general/routing";
 import { DEPARTMENTS, deptHashtags } from "./departments";
 import { svcImg, localizeDept, type Head } from "./deptShared";
 // ★ 服務清單改由「單一資料來源」servicesData.ts 提供（與 Services 頁共用同一份）：
@@ -29,6 +30,7 @@ const TEXT = defineText({
     photoPending: "照片待補",
     notFound: "此部門頁面尚未建立。",
     back: "回上頁",
+    switchDept: "切換部門",
     teamMembers: "團隊成員",
     membersLabel: "-部員  MEMBERS-",
     headSuffix: " HEAD", // 職稱後面接的英文（例：-部長 HEAD-）
@@ -45,6 +47,7 @@ const TEXT = defineText({
     photoPending: "Photo coming soon",
     notFound: "This department page isn't ready yet.",
     back: "Back",
+    switchDept: "Switch department",
     teamMembers: "Our Team",
     membersLabel: "-MEMBERS-",
     headSuffix: "",
@@ -83,6 +86,21 @@ const HASHTAG = {
   padX: 14,  // 標籤左右內距（px）
   padY: 6,   // 標籤上下內距（px）
   radius: 6, // 圓角（px）
+};
+
+// ⑦ 「回上頁」旁邊的部門切換膠囊（一顆圓點＝一個部門，顏色取自 departments.ts 的 color）
+//    平常只顯示「目前所在部門」一顆；電腦滑鼠移上去（手機點一下）才展開全部部門。
+//    展開後：目前部門＝不透明；其他部門＝dimOpacity。點圓點直接切換到該部門頁。
+//    圓點順序＝departments.ts 裡 DEPARTMENTS 的書寫順序。
+const DEPT_PILL = {
+  gap: 16,          // 「回上頁」按鈕與膠囊之間的距離（px）
+  dot:     { desktop: 20, mobile: 18 }, // 圓點直徑（px）
+  dotGap:  { desktop: 14, mobile: 12 }, // 圓點之間的距離（px）
+  padX:    { desktop: 16, mobile: 14 }, // 膠囊左右內距（px；實際留白會再加上 dotGap 的一半）
+  bg: "rgba(255,255,255,0.1)",          // 膠囊底色
+  dimOpacity: 0.3,   // 未選中的部門透明度（0~1）
+  hoverOpacity: 0.7, // 滑鼠移到未選中的圓點時的透明度（0~1）
+  speed: 0.35,       // 展開／收合的動畫秒數（越大越慢）
 };
 
 // ③ 背景「超大草寫部門名稱」SVG（放 imports/about-us/members/<slug>-name.svg，例：gen-name.svg）
@@ -498,6 +516,65 @@ function MemberName({ name, style }: { name: string; style: CSSProperties }) {
 }
 
 // ── 主要頁面 ────────────────────────────────────────────────
+// ── 部門切換膠囊（放在「回上頁」右邊）──
+//   ★ 用 replace 換頁：切換部門不會堆疊瀏覽紀錄，所以「回上頁」永遠回到進來前的頁面（如現任團隊）。
+function DeptSwitcher({ current }: { current: string }) {
+  const { pick, lang } = useI18n();
+  const tx = pick(TEXT);
+  const isDesktop = useIsDesktop();
+  const dot = isDesktop ? DEPT_PILL.dot.desktop : DEPT_PILL.dot.mobile;
+  const dotGap = isDesktop ? DEPT_PILL.dotGap.desktop : DEPT_PILL.dotGap.mobile;
+  // open＝展開。電腦版靠 CSS :hover 展開；這個 state 給手機（點一下展開）與滑鼠點擊用。
+  const [open, setOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+
+  // 換部門後自動收合
+  useEffect(() => { setOpen(false); }, [current]);
+
+  // 展開時點膠囊以外的地方 → 收合（手機用）
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  return (
+    <nav
+      ref={navRef}
+      aria-label={tx.switchDept}
+      className={`dept-pill inline-flex items-center self-stretch rounded-full${open ? " is-open" : ""}`}
+      style={{ background: DEPT_PILL.bg, paddingInline: isDesktop ? DEPT_PILL.padX.desktop : DEPT_PILL.padX.mobile, ["--pill-dot" as string]: `${dot}px`, ["--pill-gap" as string]: `${dotGap / 2}px` } as CSSProperties}
+      onMouseLeave={() => setOpen(false)}
+    >
+      {Object.values(DEPARTMENTS).map((d) => {
+        const active = d.slug === current;
+        const name = localizeDept(d, lang).zh;
+        return (
+          // 外層負責「寬度從 0 展開」的動畫；內層按鈕才是圓點本身
+          <span key={d.slug} className={`dept-pill-item${active ? " is-active" : ""}`}>
+            <button
+              type="button"
+              onClick={() => {
+                if (active) setOpen((v) => !v);           // 點目前部門 → 展開／收合
+                else navigate(`/dept/${d.slug}`, { replace: true });
+              }}
+              aria-label={name}
+              aria-current={active ? "page" : undefined}
+              aria-expanded={active ? open : undefined}
+              title={name}
+              className={`dept-pill-dot block shrink-0 rounded-full${active ? " is-active" : ""}`}
+              style={{ width: dot, height: dot, background: d.color }}
+            />
+          </span>
+        );
+      })}
+    </nav>
+  );
+}
+
 export default function Department({ slug }: { slug: string }) {
   const { pick, lang, track, isEn } = useI18n();
   const tx = pick(TEXT);
@@ -589,6 +666,27 @@ export default function Department({ slug }: { slug: string }) {
           .dept-nav-ring { display: none; }
         }
 
+        /* ══ 部門切換膠囊（數值改上面的 DEPT_PILL）══
+           平常：其他部門的圓點寬度＝0（藏起來），只露出目前部門那一顆。
+           展開（滑鼠移上去／鍵盤 Tab 進來／手機點一下）：其他圓點寬度長回來，膠囊往右捲開。 */
+        .dept-pill-item {
+          display: block; box-sizing: content-box; overflow: hidden;
+          width: 0; padding-inline: 0; padding-block: 6px; opacity: 0; /* padding-block：留空間給 hover 放大與鍵盤外框，不被裁掉 */
+          transition: width ${DEPT_PILL.speed}s cubic-bezier(.4,0,.2,1), padding ${DEPT_PILL.speed}s cubic-bezier(.4,0,.2,1), opacity ${DEPT_PILL.speed}s ease;
+        }
+        .dept-pill-item.is-active,
+        .dept-pill.is-open .dept-pill-item,
+        .dept-pill:focus-within .dept-pill-item { width: var(--pill-dot); padding-inline: var(--pill-gap); opacity: 1; }
+        @media (hover: hover) and (pointer: fine) {
+          .dept-pill:hover .dept-pill-item { width: var(--pill-dot); padding-inline: var(--pill-gap); opacity: 1; }
+        }
+        .dept-pill-dot { opacity: ${DEPT_PILL.dimOpacity}; cursor: pointer; transition: opacity .25s ease, transform .25s ease; -webkit-tap-highlight-color: transparent; }
+        .dept-pill-dot.is-active { opacity: 1; }
+        .dept-pill-dot:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        @media (hover: hover) and (pointer: fine) {
+          .dept-pill-dot:not(.is-active):hover { opacity: ${DEPT_PILL.hoverOpacity}; transform: scale(1.12); }
+        }
+
         /* 「成為 XX部 的一員」方塊：紅藍漸層外框，沿著框線流動（旋轉 conic 漸層 + 只露出邊框的遮罩）。
            想調流動速度改 8s；想調外框粗細改 padding 的 1.5px。 */
         @property --lissaAngle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
@@ -615,15 +713,18 @@ export default function Department({ slug }: { slug: string }) {
       {/* ══════════ 上半：簡介 + 服務輪播 ══════════ */}
       <div className="relative overflow-hidden">
         <div className="relative max-w-[1400px] mx-auto px-5 sm:px-8 md:px-12 lg:px-16 pt-24 sm:pt-28 lg:pt-[120px] pb-16 lg:pb-24 lg:min-h-screen lg:flex lg:flex-col lg:justify-center">
-          {/* 回上頁 */}
+          {/* 回上頁 ＋ 部門切換膠囊 */}
           <Reveal>
-            <button
-              onClick={goBack}
-              className="group inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2 mb-8 lg:mb-10 hover:bg-white/90 transition-all duration-200 w-fit max-w-full"
-              style={{ fontFamily: zhFont, fontWeight: 700, fontSize: "0.9rem", letterSpacing: track("0.06em") }}
-            >
-              <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform duration-200" /> {tx.back}
-            </button>
+            <div className="flex items-stretch mb-8 lg:mb-10" style={{ gap: DEPT_PILL.gap }}>
+              <button
+                onClick={goBack}
+                className="group inline-flex items-center gap-2 rounded-full bg-white text-black px-5 py-2 hover:bg-white/90 transition-all duration-200 w-fit max-w-full"
+                style={{ fontFamily: zhFont, fontWeight: 700, fontSize: "0.9rem", letterSpacing: track("0.06em") }}
+              >
+                <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform duration-200" /> {tx.back}
+              </button>
+              <DeptSwitcher current={slug} />
+            </div>
           </Reveal>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
             <div className="max-w-[600px]">
