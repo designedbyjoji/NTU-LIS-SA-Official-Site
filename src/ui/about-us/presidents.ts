@@ -420,6 +420,7 @@ const P47: President = {
   cls: "B08",
   img: "",
   intro: "第 47 屆系學會由會長方沛樺帶領，正值疫情全面升溫、校園實體活動幾近停擺的嚴峻考驗。面對實體活動無法如期推展與頻繁的防疫限制，團隊主要致力於維持系務的基本運轉，努力在實體與線上過渡期間扮演系辦與同學間的溝通橋樑，守護系學會日常自治機能，默默陪伴系上度過這段充滿不確定性的非常時期。",
+  introEn: "The 47th association, led by President Pei-Hua Fang, faced the severe challenge of a campus where in-person activities were nearly halted due to the pandemic. With events unable to proceed and frequent restrictions, the team focused on keeping basic operations running, acting as a bridge between the department office and students during the transition between in-person and online activities, quietly supporting the department through this uncertain time.",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "張榕恩", c: "B08" }] },
     { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "吳怡潔", c: "B08" }, { n: "陳玟寧", c: "B08" }] },

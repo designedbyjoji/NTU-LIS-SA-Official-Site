@@ -13,11 +13,16 @@ const LOGO_SIZE = 180;
 const LOGO_OFFSET_X = -55;
 const LOGO_OFFSET_Y = 0;
 
-// ── 右側五個選單欄微調（新增類別後標題被擠到換行時調這裡）──────────────
-// NAV_COL_GAP：欄位之間的水平間距（px），調小 → 每欄更寬、標題更不會換行
+// ── 右側選單欄微調 ──────────────────────────────────────────────
+// ★ 版面：左側品牌區固定寬度 → 右邊四個選單欄「平均分散」排開，
+//   第一欄（關於我們）從品牌區右邊 NAV_START_GAP 開始，最後一欄（支持我們）右緣對齊 Header「加入我們」按鈕。
+//   欄與欄之間的距離會自動算，不會再擠爆畫面。
+// NAV_START_GAP：品牌區和第一欄之間的距離（px）。
+//   調小 → 選單區變寬、欄與欄間距變大；調大 → 選單區變窄、間距變小
 // NAV_SHIFT_X：選單欄「整體」水平位移（px，負=往左、正=往右）
-const NAV_COL_GAP = 20;
-const NAV_SHIFT_X = 100;
+//   ⚠ 設成 0 才會剛好對齊「加入我們」；改成正值會超出對齊線
+const NAV_START_GAP = 140;
+const NAV_SHIFT_X = 0;
 
 // ── 其他元素的 XY 位移（px；正 x=往右、正 y=往下）──────────────────────
 const DESC_X = -50;        // 左側敘述文字
@@ -26,7 +31,7 @@ const SOCIAL_X = -55;      // 三個社群圖示（整排）
 const SOCIAL_Y = 0;
 const COPYRIGHT_X = -55;   // 底部版權宣告
 const COPYRIGHT_Y = 0;
-const EMAIL_X = 30;       // 底部 Email
+const EMAIL_X = 0;        // 底部 Email（0 ＝ 右緣同樣對齊「加入我們」）
 const EMAIL_Y = 0;
 
 // 選單欄：文字來自翻譯檔（i18n/locales/），連結和 Header 一致。
@@ -66,14 +71,6 @@ function getNavCols(t: Messages) {
       links: [
         { label: t.nav.fees, href: "#/fees" },
         { label: t.nav.sponsor, href: "#/sponsor" },
-      ],
-    },
-    {
-      en: "LIS CUP 2026",
-      zh: t.nav.lisCup2026,
-      links: [
-        { label: t.nav.aboutLisCup, href: "#/service/lis-cup" },
-        { label: t.nav.lisCupSchedule, href: "#/lis-cup" },
       ],
     },
   ];
@@ -147,14 +144,17 @@ export default function Footer() {
           animation: footerFlow 6s linear infinite;
         }
       `}</style>
-      <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:px-14">
+      {/* ★ 電腦版右內距 lg:pr-6（24px）和 Header 相同 → 右緣對齊「加入我們」按鈕；左內距維持 lg:pl-14 */}
+      <div className="max-w-[1400px] mx-auto px-6 md:px-10 lg:pl-14 lg:pr-6">
+        {/* ★ 電腦版：左邊品牌區（固定 200px，不會被擠）＋ 右邊選單區（佔滿剩下空間，四欄平均分散）
+            手機／平板維持原本的格線（Footer 目前在手機版隱藏） */}
         <div
-          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-[auto_repeat(5,minmax(0,1fr))] gap-y-10 lg:gap-y-8 mb-10"
-          style={{ columnGap: isDesktop ? `${NAV_COL_GAP}px` : "24px" }}
+          className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:items-start gap-y-10 lg:gap-y-8 mb-10"
+          style={{ columnGap: isDesktop ? undefined : "24px" }}
         >
-          {/* 欄距改上方常數 NAV_COL_GAP；選單整體左右位移改 NAV_SHIFT_X */}
+          {/* 品牌區和選單的距離改上方常數 NAV_START_GAP；選單整體左右位移改 NAV_SHIFT_X */}
           {/* Brand */}
-          <div className="col-span-2 sm:col-span-4 lg:col-span-1 lg:max-w-[200px] lg:mr-6">
+          <div className="col-span-2 sm:col-span-4 lg:col-span-1 lg:w-[200px] lg:shrink-0">
             {/* 左側 Logo 區塊向右推的距離：md:mr-8 / lg:mr-12；數字越大，Logo 會離右邊選單更遠 */}
             {/* Logo（只保留上傳的 SVG；大小與位移用上方常數調整）*/}
             <div className="mb-5">
@@ -193,7 +193,11 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Nav columns */}
+          {/* Nav columns：電腦版包成一個平均分散的選單區；手機／平板用 contents 讓各欄照舊排在格線裡 */}
+          <div
+            className="contents lg:flex lg:flex-1 lg:justify-between"
+            style={{ marginLeft: isDesktop ? `${NAV_START_GAP}px` : undefined }}
+          >
           {NAV_COLS.map((col) => (
             <div key={col.en} style={{ transform: shift(NAV_SHIFT_X) }}>
               <p
@@ -210,7 +214,7 @@ export default function Footer() {
                   <li key={link.href}>
                     <a
                       href={link.href}
-                      className="text-white hover:text-white/50 transition-colors duration-200"
+                      className="text-white hover:text-white/50 transition-colors duration-200 lg:whitespace-nowrap"
                       style={{
                         fontFamily: "'Noto Sans TC', sans-serif",
                         fontWeight: 700,
@@ -225,6 +229,7 @@ export default function Footer() {
               </ul>
             </div>
           ))}
+          </div>
         </div>
 
         {/* Bottom bar */}

@@ -33,7 +33,9 @@ import { defineText, useI18n } from "../i18n";
 type SlideId = "official" | "talks" | "liscup" | "battle" | "recruit";
 // ★ 2026 秋季系友講座已結束，先從輪播拿掉；版面（TalksSlide）與文字都保留，
 //   下學期要用時把 "talks" 加回下面陣列（原本位置在 "official" 後面）即可
-const SLIDE_ORDER: SlideId[] = ["official", "liscup", "battle", "recruit"];
+// ★ 2026 小圖盃已結束，也先從輪播拿掉；版面（LiscupSlide）與文字都保留，
+//   明年要用時把 "liscup" 加回下面陣列（原本位置在 "official" 後面）即可
+const SLIDE_ORDER: SlideId[] = ["official", "battle", "recruit"];
 
 const AUTOPLAY_MS = 8000; // 自動切換間隔（毫秒）；設 0＝不自動切換
 const SLIDE_MS = 700;     // 切換動畫時間（毫秒）
