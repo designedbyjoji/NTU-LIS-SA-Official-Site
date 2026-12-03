@@ -49,7 +49,7 @@ const LINKS = {
   talksSignup: "#/calendar?event=1",      // 系友講座「報名參加」→ 行事曆活動展開畫面
   liscupSignup: "https://forms.gle/3PZHTAE8fRHx4vgg6", // 小圖盃排球賽報名表單
   liscupSchedule: "#/lis-cup",                 // 小圖盃「完整賽程」→ 賽程頁（LIScup.tsx）
-  battleMore: "#/news/battle-la-2026",  // 籃球賽「深入了解」→ Battle LA 公告
+  battleMore: "https://ntuclacup.ntulissa.com",  // 籃球賽「深入了解」→ 文院盃官方網站（外部網址會自動另開新分頁）
   battleTeam: "#/service/basketball",  // 「關於系籃」
 };
 
