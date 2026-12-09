@@ -2,15 +2,15 @@
 // 歷任會長「資料」（內容）。要新增／修改某一屆，只要改這支檔案就好，畫面會自動生效。
 // 放置位置：src/ui/about-us/presidents.ts
 //   （呈現邏輯／版型在同資料夾的 Presidents.tsx，一般不用動。）
-import president52Photo from "@/imports/about-us/presidents/52pres.png";
-import president53Photo from "@/imports/about-us/presidents/53pres.png";
 //
 // 每一屆 = 一個 President 物件，欄位說明：
 //   gen       第幾屆（數字，如 52）。
 //   name      會長中文姓名（留空字串 "" ＝資料待補，畫面顯示「—」）。
 //   roman     英文名，格式「GIVEN-NAME, SURNAME」威妥瑪拼音（如 "PO-HAN, TSENG"）。
 //   cls       會長系級（如 "B12"）。
-//   img       會長照片路徑；留空字串 "" ＝顯示「照片待補」佔位框（見下方「照片怎麼放」）。
+//   img       會長照片「檔名」，如 "52pres.png"；留空字串 "" ＝顯示「照片待補」佔位框（見下方「照片怎麼放」）。
+//   photoBy?  照片來源（可省略）："fb"＝轉貼自系學會官方 Facebook（預設）；"self"＝會長本人提供。
+//             畫面會在照片右下角顯示對應的來源宣告（文字在 Presidents.tsx 的 TEXT）。
 //   photo?    個別照片微調（可省略）：{ y, zoom, fade }，說明見下方「照片怎麼放」。
 //   intro     該屆簡介（留空字串 "" ＝畫面顯示「本屆簡介整理中」）。
 //   introEn?  該屆簡介（英文版；可省略，省略＝英文版顯示「整理中」提示）。
@@ -23,7 +23,9 @@ import president53Photo from "@/imports/about-us/presidents/53pres.png";
 // ★ 陣列 PRESIDENTS 請由「新 → 舊」排序（畫面預設顯示第一個＝現任）。任期由屆數自動推算。
 //
 // ── 照片怎麼放 ─────────────────────────────────────────────
-//   把照片放到 src/imports/about-us/presidents/，再於本檔匯入並指定給對應屆數的 img。
+//   1. 把照片放到 src/imports/about-us/presidents/，檔名規則：<屆數>pres.png（如 54pres.png）。
+//   2. 在該屆寫 img: "54pres.png" 就好，不用另外 import（程式會自動去資料夾找）。
+//   ⚠ 檔名打錯／檔案不存在 → 顯示「照片待補」佔位框。新增照片後畫面沒出現 → 重啟一次 dev server。
 //   ★ 個別照片想微調（比照幹部頁的 photo）：在該屆加 photo: { y, zoom, fade }，三項都可省略：
 //     y     上下位置（px）。正值＝往下移、負值＝往上移。預設 0。
 //     zoom  縮放倍率（以人物「頂端中央」為中心）。1＝人物剛好撐滿照片區高度，1.2＝放大、0.8＝縮小。預設 1。
@@ -62,12 +64,16 @@ export type PhotoTune = {
   fade?: number; // 底部淡出起點（照片高度的 %）：越小淡出越多
 };
 
+// 照片來源："fb"＝轉貼自系學會官方 Facebook；"self"＝會長本人提供
+export type PhotoBy = "fb" | "self";
+
 export type President = {
   gen: number; // 第幾屆，如 52
   name: string; // 會長中文姓名（留空字串＝資料待補）
   roman: string; // 英文名，如 PO-HAN, TSENG
   cls: string; // 會長系級，如 B12
-  img: string; // 會長照片（見上方「照片怎麼放」；留空字串會顯示佔位框）
+  img: string; // 會長照片檔名，如 "52pres.png"（見上方「照片怎麼放」；留空字串會顯示佔位框）
+  photoBy?: PhotoBy; // 照片來源（可省略，預設 "fb"）
   photo?: PhotoTune; // 個別照片微調（可省略；見上方「照片怎麼放」）
   intro: string; // 該屆簡介（留空字串會顯示「資料整理中」）
   introEn?: string; // 該屆簡介（英文版）
@@ -102,10 +108,26 @@ export const DEPT_FULL_EN: Record<string, string> = {
   PR: "Public Relations",
 };
 
+// ── 會長照片：依檔名自動到 imports/about-us/presidents/ 找圖 ──
+// 用相對路徑（從 src/ui/about-us/ 往上兩層到 src/），避免 @/ 別名在 import.meta.glob 不生效（比照 deptShared.tsx）。
+// ★ 新增照片後若畫面沒更新，請重啟一次 dev server（glob 於啟動時掃描資料夾）。
+const PRES_IMGS = import.meta.glob("../../imports/about-us/presidents/*.{png,jpg,jpeg,webp}", {
+  eager: true,
+  import: "default",
+}) as Record<string, string>;
+
+// 檔名 → 打包後的圖片網址；找不到回空字串（會顯示「照片待補」佔位框）
+function presImg(file: string): string {
+  if (!file) return "";
+  const hit = Object.entries(PRES_IMGS).find(([path]) => path.endsWith(`/${file}`));
+  return hit ? hit[1] : "";
+}
+
 // 建立「僅有會長基本資料」的一屆（簡介 intro、團隊名單 depts 日後可再補）。
 // 任期會由屆數自動推算；系級 cls 取自學號前綴（例：B12106050 → B12）。
+// 照片自動帶入「<屆數>pres.png」（檔案還沒放進資料夾＝顯示「照片待補」）。
 function pres(gen: number, name: string, cls: string, roman: string): President {
-  return { gen, name, roman, cls, img: "", intro: "", depts: [] };
+  return { gen, name, roman, cls, img: `${gen}pres.png`, intro: "", depts: [] };
 }
 
 // ── 第 53 屆（現任）：有會長資料與簡介；團隊名單日後可再補（depts）──
@@ -115,7 +137,8 @@ const P53: President = {
   name: "黃子芸",
   roman: "TZU-YUN, HUANG",
   cls: "B13",
-  img: president53Photo,
+  img: "53pres.png",
+  photoBy: "self", // 照片由會長本人提供
   photo: { y: 50, zoom: 0.9, fade: 72 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro:
     "第 53 屆系學會由會長黃子芸領軍，於 2026 年 7 月 30 日完成交接正式上任。本屆正副會長先前皆曾任第 52 屆系學會幹部，具備實務運作經驗；新團隊期望承接上一屆的基礎，推出讓系上同學更有感的活動與服務，成為圖資系學生大學四年最安心的避風港。本屆除了將持續舉辦各種活動、學術講座外，亦會做各大系隊最堅實的後盾，扮演學生、系辦與教師間的溝通橋樑，為系上帶來「看得見」的改變。",
@@ -143,7 +166,8 @@ const P52: President = {
   name: "曾柏翰",
   roman: "PO-HAN, TSENG",
   cls: "B12",
-  img: president52Photo,
+  img: "52pres.png",
+  photoBy: "self", // 照片由會長本人提供
   photo: { y: 50, zoom: 1, fade: 5 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro:
     "第 52 屆系學會由會長曾柏翰領軍，以打造「不一樣的系學會」為核心願景，帶領系學會重新回歸由大三學生擔任會長領導的傳統。任內追求讓同學們更有感於系學會的存在，包含爭取開放學輔室冷氣使用權限、建立學生交流版社群，並為回應系上同學的期望，成功復辦睽違四年的圖資之夜。組織方面，本屆整併公關、行宣、美宣為「形象宣傳部」，並獨立出專責文書財務的「行政部」，同時廣招大一新血使團隊擴充至 40 人規模，期望讓每位圖資人無論能力或天賦，都能在系學會找到屬於自己的一席之地；此外，本屆團隊亦致力於築起學生與教職員之間的橋樑，加強系學會與教授群的緊密連結，爭取更多教授們的參與和指導。",
@@ -233,7 +257,7 @@ const P51: President = {
   name: "周芳綺",
   roman: "FANG-CHI, CHOU",
   cls: "B12",
-  img: "",
+  img: "51pres.png",
   intro:
     "第 51 屆系學會於任內積極維穩會務運作，後期由副會長曾柏翰攜手團隊攜手努力完成交棒。本屆最大亮點為成功復辦睽違三年的系上體育盛事「小圖盃」，重新帶動系上的體育風氣與交流向心力；同時持續維持基礎會務服務，為系學會後續的制度重組與發展奠定基礎。",
   introEn:
@@ -281,7 +305,7 @@ const P50: President = {
   name: "黃裕媞",
   roman: "YU-TI, HUANG",
   cls: "B11",
-  img: "",
+  img: "50pres.png",
   intro:
     "第 50 屆國立臺灣大學圖書資訊學系系學會完整延續並扎根了多項傳統學系活動，包含全校規模的杜鵑花節、傳承職涯經驗的系友講座，以及經典的「圖資週」（該指標性活動於本屆後暫時畫下句點）。本屆由副會長張方瑜協同團隊成員共同推動會務，各部門亦招募多位幹部與大一新血投入協助，確保各項傳統活動與日常服務得以順利完成，為系學會維持了穩定的營運能量。",
   introEn:
@@ -332,7 +356,7 @@ const P49: President = {
   name: "陳子勻",
   roman: "TZU-YUN, CHEN",
   cls: "B10",
-  img: "",
+  img: "49pres.png",
   intro:
     "第 49 屆系學會由會長陳子勻領軍，憑藉優秀的領導力與高度凝聚的工作團隊，展現極為高效且和諧的自治能量。本屆極力專注於圖資系本身的定位與推廣，從選課指南到職涯發展皆進行深度的資源整合與輔導，幫助系上同學更清晰地理解學門價值與未來方向，為近年兼具組織執行力與實質服務的團隊之一。",
   introEn:
@@ -383,7 +407,7 @@ const P48: President = {
   name: "陳亨柔",
   roman: "HENG-JOU, CHEN",
   cls: "B09",
-  img: "",
+  img: "48pres.png",
   intro:
     "第 48 屆系學會由會長陳亨柔帶領，正值疫情後百廢待興的關鍵時刻，團隊積極推動系務復甦，首要任務即為重啟並整理學輔室，重新為系上同學打造一處能夠舒適休息、討論與讀書的自治空間。在學術與職涯發展上，本屆同樣專注於圖資系本身的定位推廣，針對選課策略與職涯探索提供系統化的整理與指引，協助同學釐清學習方向；同時，團隊亦舉辦了「2022 圖資之夜」、系烤等多項精彩活動，不僅在學業上給予實質協助，也在後疫情時代為系上重新注入熱絡的活力與向心力。",
   introEn:
@@ -435,7 +459,7 @@ const P47: President = {
   name: "方沛樺",
   roman: "PEI-HUA, FANG",
   cls: "B08",
-  img: "",
+  img: "47pres.png",
   intro: "第 47 屆系學會由會長方沛樺帶領，正值疫情全面升溫、校園實體活動幾近停擺的嚴峻考驗。面對實體活動無法如期推展與頻繁的防疫限制，團隊主要致力於維持系務的基本運轉，努力在實體與線上過渡期間扮演系辦與同學間的溝通橋樑，守護系學會日常自治機能，默默陪伴系上度過這段充滿不確定性的非常時期。",
   introEn: "The 47th association, led by President Pei-Hua Fang, faced the severe challenge of a campus where in-person activities were nearly halted due to the pandemic. With events unable to proceed and frequent restrictions, the team focused on keeping basic operations running, acting as a bridge between the department office and students during the transition between in-person and online activities, quietly supporting the department through this uncertain time.",
   depts: [
@@ -493,7 +517,7 @@ const P46: President = {
   name: "周示嚴",
   roman: "SHIH-YEN, CHOU",
   cls: "B07",
-  img: "",
+  img: "46pres.png",
   intro: "",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "鄭以平", c: "B07" }] },
@@ -538,7 +562,8 @@ const P46: President = {
 // ── 全部屆數（新 → 舊）。學年 115＝第 53 屆（現任），學年 114＝第 52 屆，往前每學年一屆，學年 94＝第 32 屆。──
 // 第 53 屆＝民國115~116（2026.07~2027.07）；第 52 屆＝民國114~115（2025.07~2026.07）；第 32 屆＝民國94~95（2005.07~2006.07）。
 // 頁面預設顯示陣列第一個（＝現任第 53 屆）。想補簡介/團隊名單：把該屆改成完整物件（可參考 P52 的寫法）。
-export const PRESIDENTS: President[] = [
+// （最後的 .map 會把每一屆 img 的「檔名」換成實際圖片網址，畫面那邊不用管）
+export const PRESIDENTS: President[] = ([
   P53, //                                        學年115 · 會長 黃子芸（現任）· 副會長 洪聆雅
   P52, //                                        學年114 · 會長 曾柏翰 · B12106050
   P51, //                                        學年113 · 社長 周芳綺 · B12106038（含完整團隊名單）
@@ -561,4 +586,4 @@ export const PRESIDENTS: President[] = [
   pres(34, "毛昱惟", "B94", "YU-WEI, MAO"), //    學年96 · 會長 · B94106009
   pres(33, "蔡宗翰", "B93", "TSUNG-HAN, TSAI"), // 學年95 · 會長 · B93106020
   pres(32, "孫亭芳", "B92", "TING-FANG, SUN"), // 學年94 · 社長 · B92106027
-];
+] as President[]).map((p) => ({ ...p, img: presImg(p.img) }));

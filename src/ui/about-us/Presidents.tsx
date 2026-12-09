@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { PageEyebrow, Reveal } from "../general/shared";
 import ScrollIndicator from "../general/ScrollIndicator";
-import { PRESIDENTS, DEPT_FULL_EN, type Dept, type Election, type Candidate, type PhotoTune } from "./presidents";
+import { PRESIDENTS, DEPT_FULL_EN, type Dept, type Election, type Candidate, type PhotoTune, type PhotoBy } from "./presidents";
 import { defineText, useI18n } from "../i18n";
 
 /**
@@ -31,6 +31,8 @@ const TEXT = defineText({
     currentTeam: "現任團隊",
     teamMembers: "團隊成員",
     photoPending: "照片待補",
+    photoByFb: "照片來源：臺大圖資系學會官方 Facebook",
+    photoBySelf: "照片來源：會長本人提供",
     older: "上一屆（較早）",
     newer: "下一屆（較新）",
     election: "選舉結果",
@@ -55,6 +57,8 @@ const TEXT = defineText({
     currentTeam: "Current Team",
     teamMembers: "Our Team",
     photoPending: "Photo coming soon",
+    photoByFb: "Photo: NTU LISSA official Facebook",
+    photoBySelf: "Photo: courtesy of the president",
     older: "Previous term (older)",
     newer: "Next term (newer)",
     election: "Election Results",
@@ -216,6 +220,12 @@ const PHOTO_H = "clamp(280px, 50vh, 560px)"; // 照片區高度（與姓名/屆�
 // ★ 全部會長的預設值（指人物高度的 %）：想讓淡出範圍更多→把 72 調小（例如 60，淡出下方 40%）；想更少→調大（例如 82）。
 //   只想調「某一屆」：到 presidents.ts 該屆加 photo: { fade: 60 }（y／zoom 也在那裡個別調）。
 const PHOTO_FADE_DEFAULT = 72;
+
+// ★ 照片來源宣告（滑鼠移到照片上才出現，位於照片區底部正中央的小字）
+const PHOTO_CREDIT = {
+  fontSize: "0.68rem", // 字級
+  y: 0,                // 上下位置（px）：正值往下、負值往上
+};
 const photoFade = (start: number) => `linear-gradient(to bottom, #000 ${start}%, transparent 100%)`;
 
 // ── 自動對齊：找出照片裡「人物」實際所在的範圍 ──
@@ -343,7 +353,7 @@ function renderPhoto(src: string, name: string, pendingLabel: string, tune?: Pho
   );
 }
 
-function PhotoStage({ src, name, tune }: { src: string; name: string; tune?: PhotoTune }) {
+function PhotoStage({ src, name, tune, credit }: { src: string; name: string; tune?: PhotoTune; credit?: string }) {
   const { pick } = useI18n();
   const pendingLabel = pick(TEXT).photoPending;
   const keyRef = useRef(0);
@@ -389,12 +399,28 @@ function PhotoStage({ src, name, tune }: { src: string; name: string; tune?: Pho
   }, [src]);
 
   return (
-    <div className="relative w-full" style={{ height: PHOTO_H }}>
+    <div className="group relative w-full" style={{ height: PHOTO_H }}>
       {layers.map((layer, i) => (
         <div key={layer.k} className={i === layers.length - 1 ? "pp-photo-in" : "pp-photo-out"} style={{ position: "absolute", inset: 0 }}>
           {renderPhoto(layer.src, name, pendingLabel, layer.tune)}
         </div>
       ))}
+
+      {/* 照片來源宣告：滑鼠移到照片上才淡入；位於照片區底部正中央（absolute，不影響姓名／屆數的位置）。
+          沒有照片就不顯示。⚠ 手機／平板沒有滑鼠，點一下照片時才會出現。 */}
+      {src && credit && (
+        <p
+          className="absolute left-0 right-0 text-center text-white/45 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{
+            bottom: -PHOTO_CREDIT.y, // 位置用 bottom，不用 transform
+            fontFamily: monoFont,
+            fontSize: PHOTO_CREDIT.fontSize,
+            letterSpacing: "0.04em",
+          }}
+        >
+          {credit}
+        </p>
+      )}
     </div>
   );
 }
@@ -409,6 +435,7 @@ function ProfilePanel({
   gen,
   photo,
   photoTune,
+  photoBy,
   canOlder,
   canNewer,
   onOlder,
@@ -420,6 +447,7 @@ function ProfilePanel({
   gen: number;
   photo: string;
   photoTune?: PhotoTune;
+  photoBy?: PhotoBy;
   canOlder: boolean;
   canNewer: boolean;
   onOlder: () => void;
@@ -433,7 +461,12 @@ function ProfilePanel({
     // 手機版面板在頁面最上方，用 --page-content-top 讓照片避開頁面小標題；桌機（右半 fixed）維持 112px。
     <div className="w-full h-full flex flex-col items-center justify-start text-center px-6 sm:px-10 pt-[var(--page-content-top)] lg:pt-[112px] pb-16">
       {/* 會長照片（交叉淡入；縮小、完整顯示人物；頭頂大致與左側 ABOUT US 齊高）*/}
-      <PhotoStage src={photo} name={displayName} tune={photoTune} />
+      <PhotoStage
+        src={photo}
+        name={displayName}
+        tune={photoTune}
+        credit={photoBy === "self" ? tx.photoBySelf : tx.photoByFb}
+      />
 
       {/* 姓名 + 系級徽章（置中）
           徽章與姓名「垂直置中」對齊（items-center），而不是貼底（舊版 items-end 會讓徽章看起來偏高）。
@@ -777,6 +810,7 @@ export default function Presidents() {
       gen={p.gen}
       photo={photo}
       photoTune={p.photo}
+      photoBy={p.photoBy}
       canOlder={canOlder}
       canNewer={canNewer}
       onOlder={goOlder}
