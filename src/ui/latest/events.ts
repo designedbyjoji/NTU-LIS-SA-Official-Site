@@ -272,6 +272,26 @@ export const EVENTS: CalEvent[] = [
     signupUrl: "https://forms.gle/3PZHTAE8fRHx4vgg6",
   },
   {
+    title: "聖誕小聚 2026",
+    titleEn: "Christmas Special 2026",
+    date: "2026-12-24",
+    time: "18:00",
+    depts: ["eve"],
+    service: "xmas",
+    location: "系館學輔室",
+    locationEn: "Lounge, LIS Dept. Building",
+    mapUrl: "https://maps.app.goo.gl/EQhTGVqFgv9bMv2z9",
+    desc:
+      "聖誕節前夕，系學會邀請大家一起來系館小聚，\n" +
+      "享受溫暖的聖誕氛圍、交換禮物、玩遊戲、吃點心！\n" +
+      "歡迎大家帶著朋友一起來參加！",
+    descEn:
+      "On the eve of Christmas, the LIS Student Association invites everyone to a small gathering in the department building.\n" +
+      "Enjoy the warm Christmas atmosphere, exchange gifts, play games and have snacks!\n" +
+      "Everyone is welcome to bring friends along!",
+    signup: false,
+  },
+  {
     title: "杜鵑花節 2027",
     titleEn: "Azalea Festival 2027",
     date: "2027-03-13",
@@ -300,7 +320,7 @@ export const EVENTS: CalEvent[] = [
   { title: "期中考週", titleEn: "Midterm Exam Week", date: "2026-10-26", end: "2026-10-30", depts: ["school"] },
   { title: "校慶放假", titleEn: "NTU Anniversary Holiday", date: "2026-11-14", depts: ["school"] },
   { title: "115-1 學期課程停修截止日", titleEn: "Course Withdrawal Deadline", date: "2026-12-11", depts: ["school"] },
-  { title: "期末考週", titleEn: "Final Exam Week", date: "2026-12-21", end: "2026-12-25", depts: ["school"] },
+  { title: "期末考週", titleEn: "Final Exam Week", date: "2026-12-21", end: "2026-12-23", depts: ["school"] },
   { title: "115-2 開學日", titleEn: "Spring 2027 Semester Begins", date: "2027-02-22", depts: ["school"] },
 
 
