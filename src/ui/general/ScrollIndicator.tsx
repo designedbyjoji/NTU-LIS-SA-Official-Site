@@ -15,8 +15,10 @@ function getCurrentRoute() {
  * - 固定於視窗底部中央（fixed），使用者一路往下捲時都會顯示。
  * - 電腦版：footer 進入畫面即淡出隱藏；手機／平板（沒有 footer）：捲到頁面底部即隱藏。
  * - 可點擊：每次點擊平滑往下捲動約一個畫面高度。
+ * - leftHalf（可省略）：電腦版（≥1024px）改放在「左半邊」的中央，給右半有固定面板的頁面用（例：歷任會長）。
+ *   手機／平板不受影響，一樣在畫面正中央。
  */
-export default function ScrollIndicator() {
+export default function ScrollIndicator({ leftHalf = false }: { leftHalf?: boolean } = {}) {
   const { t, lang } = useI18n();
   const enabled = ENABLED_ROUTES.has(getCurrentRoute());
   const [hidden, setHidden] = useState(false);
@@ -73,7 +75,7 @@ export default function ScrollIndicator() {
       type="button"
       onClick={scrollDown}
       aria-label={t.scrollHint}
-      className={`fixed left-1/2 -translate-x-1/2 bottom-6 sm:bottom-8 z-40 flex flex-col items-center gap-2 transition-all duration-500 ease-out ${
+      className={`fixed left-1/2 ${leftHalf ? "lg:left-1/4" : ""} -translate-x-1/2 bottom-6 sm:bottom-8 z-40 flex flex-col items-center gap-2 transition-all duration-500 ease-out ${
         hidden ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-100 translate-y-0"
       }`}
     >

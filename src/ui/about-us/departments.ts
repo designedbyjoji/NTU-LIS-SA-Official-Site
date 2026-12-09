@@ -104,10 +104,10 @@ export const DEPARTMENTS: Record<string, DeptData> = {
       "Join Image & Publicity to run social media, create visuals, shoot events and handle public relations — building real skills in branding and multimedia. It's more than posting and designing: your eye and your words will define the association's look and voice. Help build the most eye-catching brand in LIS — we just need you!",
     heads: [
       { name: "葉家米", nameEn: "Chia-Mi, Yeh", cls: "B14", title: "部長", titleEn: "Head", img: memImg("ima1"), photo: { zoom: 0.8 }, },
+      { name: "石馨予", nameEn: "Hsin-Yu, Shih", cls: "B14", title: "部長", titleEn: "Head", img: memImg("ima2"), photo: { zoom: 0.8 }, }
     ],
     members: [
       { n: "杜芸非", nEn: "Yun-Fei, Tu", c: "B14" },
-      { n: "石馨予", nEn: "Hsin-Yu, Shih", c: "B14" },
       { n: "成書宇", nEn: "Shu-Yu, Cheng", c: "B15" },
       { n: "楊蕎憶", nEn: "Chiao-I, Yang", c: "B15" },
       { n: "廖立媞", nEn: "Li-Ti, Liao", c: "B15" },

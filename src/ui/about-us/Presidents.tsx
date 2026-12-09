@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { PageEyebrow, Reveal } from "../general/shared";
-import { PRESIDENTS, DEPT_FULL_EN, type Dept, type Election, type Candidate } from "./presidents";
+import ScrollIndicator from "../general/ScrollIndicator";
+import { PRESIDENTS, DEPT_FULL_EN, type Dept, type Election, type Candidate, type PhotoTune } from "./presidents";
 import { defineText, useI18n } from "../i18n";
 
 /**
@@ -212,20 +213,119 @@ function splitTwoColumns(depts: Dept[]): [Dept[], Dept[]] {
 const PHOTO_H = "clamp(280px, 50vh, 560px)"; // 照片區高度（與姓名/屆數的固定位置對齊）
 
 // 照片底部漸層遮罩：讓每張會長照片的下緣淡出、像漂浮融進黑背景，而非硬切一條黑邊。
-// 想讓淡出範圍更多→把 72% 調小（例如 60%，淡出下方 40%）；想更少→調大（例如 82%）。
-const PHOTO_FADE = "linear-gradient(to bottom, #000 72%, transparent 100%)";
+// ★ 全部會長的預設值（指人物高度的 %）：想讓淡出範圍更多→把 72 調小（例如 60，淡出下方 40%）；想更少→調大（例如 82）。
+//   只想調「某一屆」：到 presidents.ts 該屆加 photo: { fade: 60 }（y／zoom 也在那裡個別調）。
+const PHOTO_FADE_DEFAULT = 72;
+const photoFade = (start: number) => `linear-gradient(to bottom, #000 ${start}%, transparent 100%)`;
 
-function renderPhoto(src: string, name: string, pendingLabel: string) {
-  if (src) {
-    return (
-      <img
-        src={src}
-        alt={name}
-        className="absolute inset-0 w-full h-full object-contain object-top select-none pointer-events-none"
-        style={{ WebkitMaskImage: PHOTO_FADE, maskImage: PHOTO_FADE }}
-      />
-    );
-  }
+// ── 自動對齊：找出照片裡「人物」實際所在的範圍 ──
+// 去背 PNG 四周常留一大片透明空白（例如 52pres.png 有九成是空白），
+// 如果照整張圖排版，人物會變很小、底部淡出也會落在空白處 → 照片下緣看起來像被切掉。
+// 這裡把照片縮小畫到看不見的 canvas 上，掃描透明度，找出人物的上下左右邊界，
+// 之後只顯示這個範圍：人物自動撐滿照片區高度、置中，淡出也剛好落在人物下緣。
+// 沒有透明背景的照片（JPG）＝整張都是人物，效果等同原樣。結果會快取，同一張圖只算一次。
+type Box = { l: number; t: number; w: number; h: number; ratio: number }; // 比例（0～1）＋人物區寬高比
+const subjectBoxCache = new Map<string, Box>();
+const FULL_BOX = (ratio: number): Box => ({ l: 0, t: 0, w: 1, h: 1, ratio });
+
+function useSubjectBox(src: string): Box | null {
+  const [box, setBox] = useState<Box | null>(() => subjectBoxCache.get(src) ?? null);
+
+  useEffect(() => {
+    const cached = subjectBoxCache.get(src);
+    if (cached) { setBox(cached); return; }
+    setBox(null);
+    let alive = true;
+    const img = new window.Image();
+    img.onload = () => {
+      const W = img.naturalWidth || 1;
+      const H = img.naturalHeight || 1;
+      let result = FULL_BOX(W / H);
+      try {
+        const w = 200;
+        const h = Math.max(1, Math.round((H / W) * w));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          const px = ctx.getImageData(0, 0, w, h).data;
+          let x0 = w, y0 = h, x1 = -1, y1 = -1;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              if (px[(y * w + x) * 4 + 3] > PHOTO_ALPHA) {
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                if (y > y1) y1 = y;
+              }
+            }
+          }
+          if (x1 >= x0 && y1 >= y0) {
+            const l = x0 / w, t = y0 / h;
+            const bw = (x1 + 1) / w - l, bh = (y1 + 1) / h - t;
+            result = { l, t, w: bw, h: bh, ratio: (bw * W) / (bh * H) };
+          }
+        }
+      } catch {
+        // 讀不到像素（理論上不會發生）→ 維持整張顯示
+      }
+      subjectBoxCache.set(src, result);
+      if (alive) setBox(result);
+    };
+    img.onerror = () => { if (alive) setBox(FULL_BOX(1)); };
+    img.src = src;
+    return () => { alive = false; };
+  }, [src]);
+
+  return box;
+}
+
+// 掃描時「不透明度 > 這個值」才算人物（0～255）。邊緣有淡淡雜點被算進去時可調高。一般不用改。
+const PHOTO_ALPHA = 24;
+
+function SubjectPhoto({ src, name, tune }: { src: string; name: string; tune?: PhotoTune }) {
+  const box = useSubjectBox(src);
+  const y = tune?.y ?? 0;
+  const zoom = tune?.zoom ?? 1;
+  const fade = photoFade(tune?.fade ?? PHOTO_FADE_DEFAULT);
+  const b = box ?? FULL_BOX(1);
+  return (
+    <div className="absolute inset-0 flex justify-center items-start select-none pointer-events-none">
+      {/* 外框＝人物範圍（寬高比與人物相同，最高＝照片區高度、最寬＝照片區寬度）；
+          淡出遮罩、個別微調（y 往下移、zoom 以頂端中央縮放）都套在這個框上 */}
+      <div
+        className="relative overflow-hidden"
+        style={{
+          width: `min(100%, calc(${PHOTO_H} * ${b.ratio}))`,
+          aspectRatio: String(b.ratio),
+          WebkitMaskImage: fade,
+          maskImage: fade,
+          transformOrigin: "50% 0",
+          transform: y || zoom !== 1 ? `translateY(${y}px) scale(${zoom})` : undefined,
+          opacity: box ? 1 : 0, // 偵測完成前先隱藏，避免跳動
+        }}
+      >
+        {/* 整張原圖放大、往左上移，讓「人物範圍」剛好對齊外框 */}
+        <img
+          src={src}
+          alt={name}
+          className="absolute max-w-none"
+          style={{
+            width: `${100 / b.w}%`,
+            height: `${100 / b.h}%`,
+            left: `${(-b.l / b.w) * 100}%`,
+            top: `${(-b.t / b.h) * 100}%`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function renderPhoto(src: string, name: string, pendingLabel: string, tune?: PhotoTune) {
+  if (src) return <SubjectPhoto src={src} name={name} tune={tune} />;
   // 沒有照片：置中「照片待補」佔位框
   return (
     <div className="absolute inset-0 flex items-center justify-center">
@@ -243,11 +343,11 @@ function renderPhoto(src: string, name: string, pendingLabel: string) {
   );
 }
 
-function PhotoStage({ src, name }: { src: string; name: string }) {
+function PhotoStage({ src, name, tune }: { src: string; name: string; tune?: PhotoTune }) {
   const { pick } = useI18n();
   const pendingLabel = pick(TEXT).photoPending;
   const keyRef = useRef(0);
-  const [layers, setLayers] = useState<{ k: number; src: string }[]>([{ k: 0, src }]);
+  const [layers, setLayers] = useState<{ k: number; src: string; tune?: PhotoTune }[]>([{ k: 0, src, tune }]);
   const removeTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -260,7 +360,7 @@ function PhotoStage({ src, name }: { src: string; name: string }) {
         const top = cur[cur.length - 1];
         if (top && top.src === src) return cur; // 沒變就不動作
         keyRef.current += 1;
-        return [...cur, { k: keyRef.current, src }].slice(-2); // 僅保留「舊 + 新」兩層
+        return [...cur, { k: keyRef.current, src, tune }].slice(-2); // 僅保留「舊 + 新」兩層
       });
       if (removeTimer.current) window.clearTimeout(removeTimer.current);
       removeTimer.current = window.setTimeout(() => setLayers((cur) => cur.slice(-1)), 650);
@@ -292,7 +392,7 @@ function PhotoStage({ src, name }: { src: string; name: string }) {
     <div className="relative w-full" style={{ height: PHOTO_H }}>
       {layers.map((layer, i) => (
         <div key={layer.k} className={i === layers.length - 1 ? "pp-photo-in" : "pp-photo-out"} style={{ position: "absolute", inset: 0 }}>
-          {renderPhoto(layer.src, name, pendingLabel)}
+          {renderPhoto(layer.src, name, pendingLabel, layer.tune)}
         </div>
       ))}
     </div>
@@ -308,6 +408,7 @@ function ProfilePanel({
   roman,
   gen,
   photo,
+  photoTune,
   canOlder,
   canNewer,
   onOlder,
@@ -318,6 +419,7 @@ function ProfilePanel({
   roman: string;
   gen: number;
   photo: string;
+  photoTune?: PhotoTune;
   canOlder: boolean;
   canNewer: boolean;
   onOlder: () => void;
@@ -331,7 +433,7 @@ function ProfilePanel({
     // 手機版面板在頁面最上方，用 --page-content-top 讓照片避開頁面小標題；桌機（右半 fixed）維持 112px。
     <div className="w-full h-full flex flex-col items-center justify-start text-center px-6 sm:px-10 pt-[var(--page-content-top)] lg:pt-[112px] pb-16">
       {/* 會長照片（交叉淡入；縮小、完整顯示人物；頭頂大致與左側 ABOUT US 齊高）*/}
-      <PhotoStage src={photo} name={displayName} />
+      <PhotoStage src={photo} name={displayName} tune={photoTune} />
 
       {/* 姓名 + 系級徽章（置中）
           徽章與姓名「垂直置中」對齊（items-center），而不是貼底（舊版 items-end 會讓徽章看起來偏高）。
@@ -674,6 +776,7 @@ export default function Presidents() {
       roman={hasData ? p.roman : ""}
       gen={p.gen}
       photo={photo}
+      photoTune={p.photo}
       canOlder={canOlder}
       canNewer={canNewer}
       onOlder={goOlder}
@@ -885,6 +988,9 @@ export default function Presidents() {
           </div>
         )}
       </div>
+
+      {/* 「往下繼續探索」捲動提示（共用元件）；電腦版放在左半中央，避開右半固定的會長面板 */}
+      <ScrollIndicator leftHalf />
     </section>
   );
 }
