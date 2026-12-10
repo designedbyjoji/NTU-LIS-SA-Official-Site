@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { PageEyebrow, Reveal } from "../general/shared";
 import ScrollIndicator from "../general/ScrollIndicator";
-import { PRESIDENTS, DEPT_FULL_EN, type Dept, type Election, type Candidate, type PhotoTune, type PhotoBy } from "./presidents";
+import { PRESIDENTS, DEPT_FULL_EN, hasVoteCounts, type Dept, type Election, type Candidate, type PhotoTune, type PhotoBy } from "./presidents";
 import { defineText, useI18n } from "../i18n";
 
 /**
@@ -14,6 +14,7 @@ import { defineText, useI18n } from "../i18n";
  *          電腦：滑鼠移到左紅點 → 放大成紅色「<」＝上一屆（較早）；右藍點 → 藍色「>」＝下一屆（較新）。
  *          手機／平板：直接顯示箭頭圓鈕（觸控沒有 hover）。端點自動停用。
  * ● 選舉結果：有票數 → 完整面板（長條＋投票率環＋參選人）；
+ *              多組候選人（groups）→ 長條改成各組得票；沒填選舉人數就不顯示投票率環；
  *              只填參選人、沒填票數 → 簡化面板（虛線空環「查無票數」＋說明＋參選人）。
  *
  * ★ 要新增／修改某一屆的「內容」（姓名、簡介、團隊名單、選舉結果…），
@@ -32,6 +33,7 @@ const TEXT = defineText({
     teamMembers: "團隊成員",
     photoPending: "照片待補",
     photoByFb: "照片來源：臺大圖資系學會官方 Facebook",
+    photoByIg: "照片來源：臺大圖資系學會官方 Instagram",
     photoBySelf: "照片來源：會長本人提供",
     older: "上一屆（較早）",
     newer: "下一屆（較新）",
@@ -58,6 +60,7 @@ const TEXT = defineText({
     teamMembers: "Our Team",
     photoPending: "Photo coming soon",
     photoByFb: "Photo: NTU LISSA official Facebook",
+    photoByIg: "Photo: NTU LISSA official Instagram",
     photoBySelf: "Photo: courtesy of the president",
     older: "Previous term (older)",
     newer: "Next term (newer)",
@@ -465,7 +468,7 @@ function ProfilePanel({
         src={photo}
         name={displayName}
         tune={photoTune}
-        credit={photoBy === "self" ? tx.photoBySelf : tx.photoByFb}
+        credit={photoBy === "self" ? tx.photoBySelf : photoBy === "ig" ? tx.photoByIg : tx.photoByFb}
       />
 
       {/* 姓名 + 系級徽章（置中）
@@ -631,22 +634,26 @@ function ElectionResult({ e }: { e: Election }) {
   const { pick, isEn, track } = useI18n();
   const tx = pick(TEXT);
 
-  // 沒填票數（同意／不同意／選舉人數任一缺）→ 顯示「參選人＋查無票數」簡化面板
-  if (e.agree == null || e.disagree == null || e.electorate == null) {
+  // 沒填票數（沒有 groups，且同意／不同意／選舉人數任一缺）→ 顯示「參選人＋查無票數」簡化面板
+  if (!hasVoteCounts(e)) {
     return <ElectionNoData e={e} />;
   }
-  const agree = e.agree;
-  const disagree = e.disagree;
-  const electorate = e.electorate;
+  // 長條資料：多組候選人 → 各組得票；單一組 → 同意／不同意
+  const rows =
+    e.groups && e.groups.length > 0
+      ? e.groups.map((g) => ({ label: isEn ? g.labelEn ?? g.label : g.label, value: g.votes, names: (g.members ?? []).map((m) => m.n) }))
+      : [
+          { label: tx.agree, value: e.agree ?? 0, names: [] as string[] },
+          { label: tx.disagree, value: e.disagree ?? 0, names: [] as string[] },
+        ];
+  const electorate = e.electorate ?? 0; // 選舉人數；0＝沒填（多組候選人時可能查無）→ 不顯示投票率環
+  const hasTurnout = electorate > 0;
 
-  const valid = agree + disagree; // 有效票
+  const valid = rows.reduce((s, r) => s + r.value, 0); // 有效票
   const invalid = e.invalid ?? 0; // 廢票（預設 0）
-  const turnout = electorate > 0 ? Math.round(((valid + invalid) / electorate) * 100) : 0; // 投票率 %＝(有效票＋無效票)÷選舉人數（四捨五入）
-  const base = Math.max(valid, 1); // 長條滿格＝有效票總數（同意＋不同意）
-  const bars = [
-    { label: tx.agree, value: agree, pct: Math.min(100, (agree / base) * 100) },
-    { label: tx.disagree, value: disagree, pct: Math.min(100, (disagree / base) * 100) },
-  ];
+  const turnout = hasTurnout ? Math.round(((valid + invalid) / electorate) * 100) : 0; // 投票率 %＝(有效票＋無效票)÷選舉人數（四捨五入）
+  const base = Math.max(valid, 1); // 長條滿格＝有效票總數
+  const bars = rows.map((r) => ({ ...r, pct: Math.min(100, (r.value / base) * 100) }));
   const source = (isEn ? e.sourceEn : e.source) ?? tx.defaultSource;
   const labelTrack = track("0.16em", "0.02em");
 
@@ -677,6 +684,12 @@ function ElectionResult({ e }: { e: Election }) {
           <div key={row.label}>
             <p className="text-white mb-3" style={{ fontFamily: zhDisplay, fontWeight: 900, fontSize: "clamp(1.05rem,1.5vw,1.35rem)", letterSpacing: labelTrack }}>
               {row.label}
+              {/* 多組候選人：組別旁列出該組參選人（如「劉卉馨／李柔」）；姓名不翻譯，中英文版都顯示中文 */}
+              {row.names.length > 0 && (
+                <span className="text-white/55 ml-3" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.72em", letterSpacing: "0.12em" }}>
+                  {row.names.join("／")}
+                </span>
+              )}
             </p>
             <div className="flex items-center gap-5">
               {/* 外框（漸層 1.5px）→ 內部黑底 → 漸層填滿（寬度＝該票數佔有效票比例） */}
@@ -693,6 +706,29 @@ function ElectionResult({ e }: { e: Election }) {
         ))}
       </div>
 
+      {/* 沒填選舉人數：不顯示投票率環，只列有效票／無效票＋參選人 */}
+      {!hasTurnout && (
+        <div className="flex flex-wrap items-end gap-x-10 sm:gap-x-12 gap-y-8">
+          <div className="flex gap-10">
+            <div>
+              <p style={{ fontFamily: enDisplay, fontWeight: 700, fontSize: "clamp(1.6rem,2.4vw,2.1rem)", color: "#D14B4B", lineHeight: 1, letterSpacing: "0.06em" }}>{valid}</p>
+              <p className="text-white/45 mt-1" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.85rem", letterSpacing: track("0.1em") }}>{tx.valid}</p>
+            </div>
+            {invalid > 0 && (
+              <div>
+                <p style={{ fontFamily: enDisplay, fontWeight: 700, fontSize: "clamp(1.6rem,2.4vw,2.1rem)", color: GREY, lineHeight: 1, letterSpacing: "0.06em" }}>{invalid}</p>
+                <p className="text-white/45 mt-1" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.85rem", letterSpacing: track("0.1em") }}>{tx.invalid}</p>
+              </div>
+            )}
+          </div>
+          <CandidatesBox candidates={e.candidates} />
+          <p className="w-full" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.72rem", letterSpacing: track("0.08em"), color: "#ffffff", opacity: 0.6 }}>
+            {tx.source}{source}
+          </p>
+        </div>
+      )}
+
+      {hasTurnout && (<>
       {/* 投票率標題 */}
       <p className="text-white mb-6" style={{ fontFamily: zhDisplay, fontWeight: 900, fontSize: "clamp(1.05rem,1.5vw,1.35rem)", letterSpacing: labelTrack }}>
         {tx.turnout}
@@ -746,6 +782,7 @@ function ElectionResult({ e }: { e: Election }) {
         {/* 右下：參選人（右緣對齊上方票數的個位數） */}
         <CandidatesBox candidates={e.candidates} />
       </div>
+      </>)}
     </div>
   );
 }
@@ -1010,7 +1047,7 @@ export default function Presidents() {
         {p.election && (
           <div
             className={`max-w-[720px] pb-20 lg:pb-28 ${
-              p.election.agree != null && p.election.disagree != null && p.election.electorate != null
+              hasVoteCounts(p.election)
                 ? "lg:min-h-screen lg:flex lg:flex-col lg:justify-center"
                 : ""
             }`}

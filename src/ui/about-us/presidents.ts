@@ -9,7 +9,8 @@
 //   roman     英文名，格式「GIVEN-NAME, SURNAME」威妥瑪拼音（如 "PO-HAN, TSENG"）。
 //   cls       會長系級（如 "B12"）。
 //   img       會長照片「檔名」，如 "52pres.png"；留空字串 "" ＝顯示「照片待補」佔位框（見下方「照片怎麼放」）。
-//   photoBy?  照片來源（可省略）："fb"＝轉貼自系學會官方 Facebook（預設）；"self"＝會長本人提供。
+//   photoBy?  照片來源（可省略）："fb"＝轉貼自系學會官方 Facebook（預設）；
+//             "ig"＝轉貼自系學會官方 Instagram；"self"＝會長本人提供。
 //             畫面會在照片右下角顯示對應的來源宣告（文字在 Presidents.tsx 的 TEXT）。
 //   photo?    個別照片微調（可省略）：{ y, zoom, fade }，說明見下方「照片怎麼放」。
 //   intro     該屆簡介（留空字串 "" ＝畫面顯示「本屆簡介整理中」）。
@@ -19,6 +20,9 @@
 //   election? 該屆選舉結果（可省略；有填才會在「團隊成員」下方顯示選舉結果面板）。
 //             ★ 查無票數時：只填 candidates（參選人），不填 agree／disagree／electorate，
 //               畫面會自動改顯示「參選人＋查無票數」的簡化面板（範例見第 46 屆 P46）。
+//             ★ 多組候選人競選（不是同意／不同意）：改填 groups（各組得票），不填 agree／disagree，
+//               長條會改成「一號候選組／二號候選組…」各組票數（範例見第 45 屆 P45）。
+//               有填 electorate 才會顯示投票率環；沒填就只顯示有效票／無效票。
 //
 // ★ 陣列 PRESIDENTS 請由「新 → 舊」排序（畫面預設顯示第一個＝現任）。任期由屆數自動推算。
 //
@@ -45,17 +49,31 @@ export type Dept = {
 // 這一屆的正副會長選舉數字。要調整票數，只要改對應屆物件裡的 election 欄位即可。
 // 票數三項（agree／disagree／electorate）任一沒填 → 視為「查無票數」，顯示簡化面板。
 export type Candidate = { n: string; c: string }; // 參選人：n=姓名, c=系級（如 B12）
+// 多組候選人競選時，每一組的得票（長條依陣列順序由上到下排列）
+export type VoteGroup = {
+  label: string; // 組別名稱，如 "一號候選組"
+  labelEn?: string; // 組別名稱（英文版），如 "Ticket 1"
+  votes: number; // 得票數
+  members?: Candidate[]; // 該組參選人（可省略；有填會把姓名顯示在長條標題旁），如 [{ n: "劉卉馨", c: "B06" }]
+};
 export type Election = {
   date?: string; // 投票日期，如 "2025.05.12"（不知道可省略，畫面就不顯示日期）
   agree?: number; // 同意票（查無票數可省略）
   disagree?: number; // 不同意票（查無票數可省略）
   invalid?: number; // 廢票（可省略，預設 0）；只在投票率環上以「淺灰色」小段呈現，不另外列成長條或數字
   electorate?: number; // 選舉人數（具投票資格的總人數；查無票數可省略）
-  candidates: Candidate[]; // 參選人名單（同一組正／副會長）— 一定要填
+  groups?: VoteGroup[]; // 多組候選人競選時的各組得票（填了就不看 agree／disagree）
+  candidates: Candidate[]; // 參選人名單（當選的正／副會長）— 一定要填
   source?: string; // 資料來源附註（可省略，預設「臺大圖資系學會選委會」；查無票數時不填就不顯示來源）
   sourceEn?: string; // 資料來源附註（英文版；可省略）
-  // 有效票＝同意＋不同意（自動計算）；投票率＝有效票÷選舉人數（自動計算、四捨五入）。
+  // 有效票＝同意＋不同意（或各組得票加總，自動計算）；投票率＝(有效票＋廢票)÷選舉人數（自動計算、四捨五入）。
 };
+
+// 這一屆的選舉有沒有票數？（有 groups，或同意／不同意／選舉人數三項都有）
+export function hasVoteCounts(e: Election): boolean {
+  if (e.groups && e.groups.length > 0) return true;
+  return e.agree != null && e.disagree != null && e.electorate != null;
+}
 
 // 會長照片個別微調（三項都可省略）
 export type PhotoTune = {
@@ -64,8 +82,8 @@ export type PhotoTune = {
   fade?: number; // 底部淡出起點（照片高度的 %）：越小淡出越多
 };
 
-// 照片來源："fb"＝轉貼自系學會官方 Facebook；"self"＝會長本人提供
-export type PhotoBy = "fb" | "self";
+// 照片來源："fb"＝系學會官方 Facebook；"ig"＝系學會官方 Instagram；"self"＝會長本人提供
+export type PhotoBy = "fb" | "ig" | "self";
 
 export type President = {
   gen: number; // 第幾屆，如 52
@@ -92,6 +110,7 @@ export const C = {
   SEC: "#4E6E6B", // 執秘（復古 petrol 綠）
   MKT: "#5B6E8C", // 行宣部（復古 denim 藍）
   PR: "#A9553F", // 公關部（復古磚紅）
+  SG: "#6E5E8C", // 學生自治部（復古灰紫；第 45 屆起出現，可自由調整）
 };
 
 // ── 部門英文全名（英文版的團隊卡片用；key＝部門的 en 縮寫）──
@@ -106,6 +125,7 @@ export const DEPT_FULL_EN: Record<string, string> = {
   ART: "Art & Design",
   MKT: "Marketing & Promotion",
   PR: "Public Relations",
+  SG: "Student Self-Governance", // 學生自治部
 };
 
 // ── 會長照片：依檔名自動到 imports/about-us/presidents/ 找圖 ──
@@ -138,7 +158,7 @@ const P53: President = {
   roman: "TZU-YUN, HUANG",
   cls: "B13",
   img: "53pres.png",
-  photoBy: "self", // 照片由會長本人提供
+  photoBy: "ig", // 照片由會長本人提供
   photo: { y: 50, zoom: 0.9, fade: 72 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro:
     "第 53 屆系學會由會長黃子芸領軍，於 2026 年 7 月 30 日完成交接正式上任。本屆正副會長先前皆曾任第 52 屆系學會幹部，具備實務運作經驗；新團隊期望承接上一屆的基礎，推出讓系上同學更有感的活動與服務，成為圖資系學生大學四年最安心的避風港。本屆除了將持續舉辦各種活動、學術講座外，亦會做各大系隊最堅實的後盾，扮演學生、系辦與教師間的溝通橋樑，為系上帶來「看得見」的改變。",
@@ -168,7 +188,7 @@ const P52: President = {
   cls: "B12",
   img: "52pres.png",
   photoBy: "self", // 照片由會長本人提供
-  photo: { y: 50, zoom: 1, fade: 5 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
+  photo: { y: 50, zoom: 0.8, fade: 2 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro:
     "第 52 屆系學會由會長曾柏翰領軍，以打造「不一樣的系學會」為核心願景，帶領系學會重新回歸由大三學生擔任會長領導的傳統。任內追求讓同學們更有感於系學會的存在，包含爭取開放學輔室冷氣使用權限、建立學生交流版社群，並為回應系上同學的期望，成功復辦睽違四年的圖資之夜。組織方面，本屆整併公關、行宣、美宣為「形象宣傳部」，並獨立出專責文書財務的「行政部」，同時廣招大一新血使團隊擴充至 40 人規模，期望讓每位圖資人無論能力或天賦，都能在系學會找到屬於自己的一席之地；此外，本屆團隊亦致力於築起學生與教職員之間的橋樑，加強系學會與教授群的緊密連結，爭取更多教授們的參與和指導。",
   introEn:
@@ -460,6 +480,7 @@ const P47: President = {
   roman: "PEI-HUA, FANG",
   cls: "B08",
   img: "47pres.png",
+  photo: { y: 10, zoom: 0.95, fade: 0 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro: "第 47 屆系學會由會長方沛樺帶領，正值疫情全面升溫、校園實體活動幾近停擺的嚴峻考驗。面對實體活動無法如期推展與頻繁的防疫限制，團隊主要致力於維持系務的基本運轉，努力在實體與線上過渡期間扮演系辦與同學間的溝通橋樑，守護系學會日常自治機能，默默陪伴系上度過這段充滿不確定性的非常時期。",
   introEn: "The 47th association, led by President Pei-Hua Fang, faced the severe challenge of a campus where in-person activities were nearly halted due to the pandemic. With events unable to proceed and frequent restrictions, the team focused on keeping basic operations running, acting as a bridge between the department office and students during the transition between in-person and online activities, quietly supporting the department through this uncertain time.",
   depts: [
@@ -518,7 +539,8 @@ const P46: President = {
   roman: "SHIH-YEN, CHOU",
   cls: "B07",
   img: "46pres.png",
-  intro: "",
+  photo: { y: 15, zoom: 0.88, fade: 10 },
+  intro: "第 46 屆系學會由會長周示嚴領軍，任內秉持跳脫框架、大膽創新的精神，致力於為系學會注入耳目一新的氣象。在活動規劃上，團隊不侷限於傳統框架，積極策劃許多別具特色的創新項目，不僅開設兼具實用與美學的「攝影課程」豐富同學課餘技能，更跨系合辦充滿話題與活力的「四系啤酒節」，為系上開拓前所未有的社交與娛樂體驗。在活潑多元的活動之外，本屆對於學術推廣亦傾注極大心力，用心策劃杜鵑花節系所介紹與展覽內容，其所留下的豐富展示資源更成為後續多屆傳承沿用的重要基石，展現出動靜皆宜、兼具創意活力與實質傳承的團隊風範。",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "鄭以平", c: "B07" }] },
     { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "楊欽淳", c: "B07" }, { n: "楊舒涵", c: "B07" }] },
@@ -559,6 +581,64 @@ const P46: President = {
   },
 };
 
+// ── 第 45 屆：完整團隊名單（取自「107學年度 臺大圖資 系學會x幹部名單」貼文；配色比照第 46 屆）──
+// 每個部門第一位＝部長，其後為副部長。「學生自治部」不在貼文上，由使用者另外提供。
+// ⚠ TODO: 貼文沒有寫系級，以下系級暫比照會長填 B06（比照 P46 寫法），請再確認。簡介 intro 日後可再補。
+const P45: President = {
+  gen: 45,
+  name: "劉卉馨",
+  roman: "HUI-HSIN, LIU",
+  cls: "B06",
+  img: "45pres.png",
+  photo: { y: 30, zoom: 0.8, fade: 20 },
+  intro: "",
+  depts: [
+    { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "李柔", c: "B06" }] },
+    { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "陳毓介", c: "B06" }, { n: "梁容榕", c: "B06" }] },
+    {
+      en: "PR", zh: "公關部", color: C.PR, members: [
+        { n: "李育錦", c: "B06" }, // 部長
+        { n: "陳孟辰", c: "B06" }, // 副部長
+      ],
+    },
+    {
+      en: "EVE", zh: "活動部", color: C.EVE, members: [
+        { n: "龔俐霏", c: "B06" }, // 部長
+        { n: "黃郁雯", c: "B06" }, { n: "劉亦淳", c: "B06" }, // 副部長
+      ],
+    },
+    {
+      en: "MKT", zh: "行宣部", color: C.MKT, members: [
+        { n: "林宣戎", c: "B06" }, // 部長
+        { n: "馬揚異", c: "B06" }, // 副部長
+      ],
+    },
+    {
+      en: "ART", zh: "美宣部", color: C.IMA, members: [
+        { n: "廖芝儀", c: "B06" }, // 部長
+        { n: "洪文軒", c: "B06" }, // 副部長
+      ],
+    },
+    { en: "SP", zh: "體育部", color: C.SP, members: [{ n: "梁容榕", c: "B06" }] }, // 部長（兼執秘）
+    { en: "ACA", zh: "學術部", color: C.ACA, members: [{ n: "李柔", c: "B06" }] }, // 部長（兼副會長）
+    { en: "SG", zh: "學生自治部", color: C.SG, members: [{ n: "吳奕均", c: "B06" }] }, // 成員
+  ],
+  // ↓↓↓ 兩組候選人競選：用 groups 填各組得票（不是同意／不同意）↓↓↓
+  election: {
+    groups: [
+      { label: "一號候選組", labelEn: "Ticket 1", votes: 86, members: [{ n: "劉卉馨", c: "B06" }, { n: "李柔", c: "B06" }] }, // 當選
+      { label: "二號候選組", labelEn: "Ticket 2", votes: 11, members: [{ n: "邱亞樵", c: "B06" }, { n: "陳毓介", c: "B06" }] },
+    ],
+    invalid: 2, // 廢票
+    // TODO: 選舉人數、投票日期查到再補（electorate: 數字, date: "YYYY.MM.DD"）；補上 electorate 就會出現投票率環
+    candidates: [
+      // TODO: 一號候選組（當選）名單請確認；目前比照當選的正副會長填寫
+      { n: "劉卉馨", c: "B06" }, // 會長參選人
+      { n: "李柔", c: "B06" }, // 副會長參選人
+    ],
+  },
+};
+
 // ── 全部屆數（新 → 舊）。學年 115＝第 53 屆（現任），學年 114＝第 52 屆，往前每學年一屆，學年 94＝第 32 屆。──
 // 第 53 屆＝民國115~116（2026.07~2027.07）；第 52 屆＝民國114~115（2025.07~2026.07）；第 32 屆＝民國94~95（2005.07~2006.07）。
 // 頁面預設顯示陣列第一個（＝現任第 53 屆）。想補簡介/團隊名單：把該屆改成完整物件（可參考 P52 的寫法）。
@@ -572,7 +652,7 @@ export const PRESIDENTS: President[] = ([
   P48, //                                        學年110 · 會長 陳亨柔 · B09106011（含完整團隊名單＋簡介）
   P47, //                                        學年109 · 會長 方沛樺 · B08106010（含完整團隊名單＋簡介）
   P46, //                                        學年108 · 會長 周示嚴 · B07106010（含完整團隊名單；查無票數）
-  pres(45, "劉卉馨", "B06", "HUI-HSIN, LIU"), //  學年107 · 會長 · B06106023
+  P45, //                                        學年107 · 會長 劉卉馨 · B06106023（含完整團隊名單）
   pres(44, "黃傲天", "B05", "AO-TIEN, HUANG"), // 學年106 · 會長 · B05106008
   pres(43, "史修竹", "B02", "HSIU-CHU, SHIH"), // 學年105 · 會長 · B02106009
   pres(42, "楊宜瑄", "B02", "YI-HSUAN, YANG"), // 學年104 · 會長 · B02106004
