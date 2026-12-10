@@ -541,6 +541,7 @@ const P46: President = {
   img: "46pres.png",
   photo: { y: 15, zoom: 0.88, fade: 30 },
   intro: "第 46 屆系學會由會長周示嚴領軍，任內秉持跳脫框架、大膽創新的精神，致力於為系學會注入耳目一新的氣象。在活動規劃上，團隊不侷限於傳統框架，積極策劃許多別具特色的創新項目，不僅開設兼具實用與美學的「攝影課程」豐富同學課餘技能，更跨系合辦充滿話題與活力的「四系啤酒節」，為系上開拓前所未有的社交與娛樂體驗。在活潑多元的活動之外，本屆對於學術推廣亦傾注極大心力，用心策劃杜鵑花節系所介紹與展覽內容，其所留下的豐富展示資源更成為後續多屆傳承沿用的重要基石，展現出動靜皆宜、兼具創意活力與實質傳承的團隊風範。",
+  introEn: "The 46th association, led by President Shih-Yen Chou, embraced a spirit of innovation and creativity, bringing a fresh perspective to the department. The team organized unique events such as practical and aesthetic photography courses and a lively inter-departmental beer festival, providing students with new social and recreational experiences. In addition to these dynamic activities, the team also focused on academic promotion, meticulously planning the Azalea Festival's department introduction and exhibition content. The rich resources created during this term have become an important foundation for future generations, showcasing a team that balances creativity, energy, and meaningful legacy.",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "鄭以平", c: "B07" }] },
     { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "楊欽淳", c: "B07" }, { n: "楊舒涵", c: "B07" }] },
@@ -592,6 +593,7 @@ const P45: President = {
   img: "45pres.png",
   photo: { y: 30, zoom: 0.8, fade: 20 },
   intro: "第 45 屆系學會由會長劉卉馨帶領，任期內秉持穩健務實的運作方針，致力於延續系學會的優良傳統與日常自治機能。在活動規劃與系所推廣上，團隊循序推進各項歷年經典活動以維繫系胞情誼，並用心籌辦杜鵑花節系所博覽會，向高中學子完整介紹圖資系的專業特色與未來發展；整屆團隊以踏實守成、穩定推進的步調完成各項常態系務，在平穩中持續陪伴系上同學度過充實的一年。",
+  introEn: "Led by President Hui-Hsin Liu, the 45th association focused on steady and practical operations, continuing the department's traditions and daily self-governance. The team organized classic events to maintain camaraderie among students and carefully planned the Azalea Festival's department expo, introducing high school students to the LIS discipline's unique features and future prospects. The entire team worked diligently and steadily, supporting students throughout a fulfilling year.",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "李柔", c: "B06" }] },
     { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "陳毓介", c: "B06" }, { n: "梁容榕", c: "B06" }] },
@@ -652,6 +654,7 @@ const P44: President = {
   cls: "B05",
   img: "44pres.png",
   intro: "第 44 屆系學會由會長黃傲天領軍，任期中以極高的執行力與資訊傳遞效率，寫下近屆極具代表性且備受肯定的輝煌一頁。本屆格外重視系上學生與教授、系辦之間的雙向連結，不僅第一時間於粉專同步更新系務會議重點與系辦重要公告，更在選課期間即時整理並推播各類選課動態，成為系上同學最信賴的資訊樞紐。在活動與職涯拓展上，團隊在穩健籌辦歷年傳統活動之餘，更積極推動多元藝文與產業交流，不僅舉辦充滿氛圍的「電影之夜」豐富系上藝文氣息，更打破框架帶領同學走進知名新創社群平台 Dcard 進行企業參訪，讓同學得以一窺網路產業的實務樣貌，展現出兼具資訊透明度、藝文深度與前瞻視野的卓越團隊風範。",
+  introEn: "Led by President Ao-Tien Huang, the 44th association focused on steady and practical operations, continuing the department's traditions and daily self-governance. The team organized classic events to maintain camaraderie among students and carefully planned the Azalea Festival's department expo, introducing high school students to the LIS discipline's unique features and future prospects. The entire team worked diligently and steadily, supporting students throughout a fulfilling year.",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "何佩瑜", c: "B05" }] },
     { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "陳可耘", c: "B05" }] },
