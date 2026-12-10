@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
-import { PageEyebrow, Reveal } from "../general/shared";
+import { PageEyebrow, Reveal, useIsDesktop } from "../general/shared";
 import ScrollIndicator from "../general/ScrollIndicator";
 import { PRESIDENTS, DEPT_FULL_EN, hasVoteCounts, type Dept, type Election, type Candidate, type PhotoTune, type PhotoBy } from "./presidents";
 import { defineText, useI18n } from "../i18n";
@@ -704,7 +704,7 @@ function ElectionResult({ e }: { e: Election }) {
       {/* 標題列：選舉結果徽章（＝團隊成員同款）＋ 投票日期 */}
       <ElectionHeader date={e.date} />
 
-      {/* 同意 / 不同意 長條：外框紅藍漸層（1.5px）；填滿部分為紅藍漸層 */}
+      {/* 計票長條（同意／不同意，或各組得票）：外框紅藍漸層（1.5px）；填滿部分為紅藍漸層 */}
       <div className="space-y-7 mb-14">
         {bars.map((row) => (
           <div key={row.label}>
@@ -850,9 +850,58 @@ export default function Presidents() {
   const canOlder = idx < PRESIDENTS.length - 1;
   const canNewer = idx > 0;
 
-  // 切換屆時「不」捲回頂端：讓使用者停在同一位置，例如正在看團隊名單時可直接比較另一屆的名單。
-  const goOlder = () => { if (canOlder) setIdx((v) => v + 1); };
-  const goNewer = () => { if (canNewer) setIdx((v) => v - 1); };
+  // ── 切換屆時「停在同一個資訊區塊」──────────────────────────
+  // 例：正在看「選舉結果」→ 切到另一屆，畫面會自動捲到那一屆的「選舉結果」，而且停在畫面上同樣的高度。
+  // 做法：切換前記下「目前在看哪一區（簡介／團隊名單／選舉）」以及它在畫面上的位置，
+  //       切換後把新一屆的同一區捲回那個位置。
+  // ● 新一屆沒有那一區（例如沒有選舉資料）→ 改停在前一區（選舉 → 團隊名單 → 簡介）。
+  // ● 只在電腦版作用：手機版的屆數切換鈕在頁面最上方，按的時候本來就在頂端，不需要捲動。
+  const isDesktop = useIsDesktop();
+  const introRef = useRef<HTMLDivElement>(null);
+  const teamRef = useRef<HTMLDivElement>(null);
+  const electionRef = useRef<HTMLDivElement>(null);
+  type SectionKey = "intro" | "team" | "election";
+  const ORDER: SectionKey[] = ["intro", "team", "election"];
+  const refOf = (k: SectionKey) => (k === "intro" ? introRef : k === "team" ? teamRef : electionRef).current;
+  // ★ 判斷「正在看哪一區」的基準線：畫面高度的幾成（0.4＝畫面上方 40% 處）。區塊頂端越過這條線＝正在看它。
+  const SECTION_LINE = 0.4;
+  const anchorRef = useRef<{ key: SectionKey; top: number } | null>(null);
+
+  const rememberSection = () => {
+    if (!isDesktop || typeof window === "undefined") return;
+    const line = window.innerHeight * SECTION_LINE;
+    let found: { key: SectionKey; top: number } | null = null;
+    for (const k of ORDER) {
+      const el = refOf(k);
+      if (el && el.getBoundingClientRect().top <= line) found = { key: k, top: el.getBoundingClientRect().top };
+    }
+    anchorRef.current = found;
+  };
+
+  // 新一屆畫面出來後（畫面還沒顯示前），把同一區捲回原本的位置
+  useLayoutEffect(() => {
+    const a = anchorRef.current;
+    anchorRef.current = null;
+    if (!a || typeof window === "undefined") return;
+    // 新一屆沒有這一區 → 往前找有的那一區
+    let k = ORDER.indexOf(a.key);
+    while (k > 0 && !refOf(ORDER[k])) k--;
+    const key = ORDER[k];
+    const el = refOf(key);
+    if (!el) return;
+    if (key === "intro" && a.key !== "intro") {
+      window.scrollTo({ top: 0, behavior: "auto" }); // 退回簡介＝回到頁面頂端
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    // 原本已經往下捲進區塊裡面（top 為負）時，不要捲超過新區塊的範圍
+    const minTop = -(rect.height - window.innerHeight * SECTION_LINE);
+    const targetTop = key === a.key ? Math.max(a.top, minTop) : 0;
+    window.scrollTo({ top: window.scrollY + rect.top - targetTop, behavior: "auto" });
+  }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const goOlder = () => { if (canOlder) { rememberSection(); setIdx((v) => v + 1); } };
+  const goNewer = () => { if (canNewer) { rememberSection(); setIdx((v) => v - 1); } };
 
   // 預先載入所有會長照片，切換時就不會有載入卡頓（配合照片的淡入動畫）。
   useEffect(() => {
@@ -977,7 +1026,7 @@ export default function Presidents() {
         {/* 第一屏：標題 + 第X屆 + 任期 + 簡介
             用「固定頂端對齊」而非置中：標題/任期永遠釘在同一位置，換屆時不會因簡介長短而位移。
             lg:min-h-screen 仍讓「團隊成員」落到第二屏，需下滑才看到。 */}
-        <div className="lg:min-h-screen pt-[var(--page-content-top)] pb-16 lg:pb-24">
+        <div ref={introRef} className="lg:min-h-screen pt-[var(--page-content-top)] pb-16 lg:pb-24">
           <div className="max-w-[640px]">
             <PageEyebrow title="aboutPastPresidents" />
             <Reveal delay={80}>
@@ -1035,7 +1084,7 @@ export default function Presidents() {
 
         {/* 第二屏起：團隊成員（lg:min-h-screen 讓成員自成一屏，右側面板在瀏覽名單時保持完整顯示）*/}
         {p.depts.length > 0 && (
-          <div className="max-w-[720px] pb-20 lg:pb-28 lg:min-h-screen lg:flex lg:flex-col lg:justify-center">
+          <div ref={teamRef} className="max-w-[720px] pb-20 lg:pb-28 lg:min-h-screen lg:flex lg:flex-col lg:justify-center">
             {/* key 帶上屆數：切屆時整個團隊區重新掛載，讓進場動畫每次都重播（比照第一次看 52 屆） */}
             <Reveal key={`pill-${p.gen}`}>
               <div
@@ -1075,6 +1124,7 @@ export default function Presidents() {
             沒有票數的屆數會自動改顯示「參選人＋查無票數」簡化面板，版面較矮，所以不撐滿一屏。 */}
         {p.election && (
           <div
+            ref={electionRef}
             className={`max-w-[720px] pb-20 lg:pb-28 ${
               hasVoteCounts(p.election)
                 ? "lg:min-h-screen lg:flex lg:flex-col lg:justify-center"
