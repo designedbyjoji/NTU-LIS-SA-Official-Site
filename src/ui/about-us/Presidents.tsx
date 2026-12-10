@@ -556,17 +556,39 @@ function ElectionHeader({ date }: { date?: string }) {
 }
 
 // 參選人方塊（紅藍漸層外框）；ml-auto 把方塊推到最右
-function CandidatesBox({ candidates }: { candidates: Candidate[] }) {
-  const { pick, track } = useI18n();
+// ★ 多組候選人（groups 有填 members）：每一組各自一個方塊，左右並排（窄螢幕放不下時自動換行）；
+//   方塊標題換成組別名稱（如「一號候選人」）。沒有分組時就照 candidates 顯示一個方塊。
+type CandidateGroup = { label: string; members: Candidate[] };
+function CandidatesBox({ candidates, groups }: { candidates: Candidate[]; groups?: CandidateGroup[] }) {
+  const { pick } = useI18n();
   const tx = pick(TEXT);
+  if (groups && groups.length > 0) {
+    return (
+      <div className="flex flex-wrap gap-3 self-end ml-auto">
+        {groups.map((g, gi) => (
+          <CandidateCard key={`grp-${gi}`} title={g.label} members={g.members} />
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className="rounded-2xl self-end ml-auto" style={{ padding: "1.5px", background: ELECTION_GRAD }}>
-      <div className="rounded-2xl px-6 py-5" style={{ background: "#0a0a0a" }}>
+    <div className="self-end ml-auto">
+      <CandidateCard title={tx.candidates} members={candidates} />
+    </div>
+  );
+}
+
+// 單一參選人方塊：標題＋（系級標籤＋姓名）列表
+function CandidateCard({ title, members }: { title: string; members: Candidate[] }) {
+  const { track } = useI18n();
+  return (
+    <div className="rounded-2xl" style={{ padding: "1.5px", background: ELECTION_GRAD }}>
+      <div className="rounded-2xl px-6 py-5 h-full" style={{ background: "#0a0a0a" }}>
         <p className="text-white/60 text-center mb-4" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.85rem", letterSpacing: track("0.24em", "0.06em"), paddingLeft: track("0.24em", "0.06em") }}>
-          {tx.candidates}
+          {title}
         </p>
         <div className="space-y-3">
-          {candidates.map((cd, i) => (
+          {members.map((cd, i) => (
             <div key={`${cd.n}-${i}`} className="flex items-center gap-2.5">
               <span
                 className="shrink-0 text-white/70 rounded-[4px] px-1.5 py-0.5"
@@ -654,6 +676,10 @@ function ElectionResult({ e }: { e: Election }) {
   const turnout = hasTurnout ? Math.round(((valid + invalid) / electorate) * 100) : 0; // 投票率 %＝(有效票＋無效票)÷選舉人數（四捨五入）
   const base = Math.max(valid, 1); // 長條滿格＝有效票總數
   const bars = rows.map((r) => ({ ...r, pct: Math.min(100, (r.value / base) * 100) }));
+  // 參選人方塊的分組資料：多組候選人且有填 members 才分組顯示
+  const candGroups = (e.groups ?? [])
+    .filter((g) => g.members && g.members.length > 0)
+    .map((g) => ({ label: isEn ? g.labelEn ?? g.label : g.label, members: g.members ?? [] }));
   const source = (isEn ? e.sourceEn : e.source) ?? tx.defaultSource;
   const labelTrack = track("0.16em", "0.02em");
 
@@ -706,9 +732,11 @@ function ElectionResult({ e }: { e: Election }) {
         ))}
       </div>
 
-      {/* 沒填選舉人數：不顯示投票率環，只列有效票／無效票＋參選人 */}
+      {/* 沒填選舉人數：不顯示投票率環，只列有效票／無效票＋參選人
+          左欄：票數，「資料來源」接在票數正下方；右邊參選人格子的底部對齊「資料來源」那一行（比照有投票率環時的排法） */}
       {!hasTurnout && (
         <div className="flex flex-wrap items-end gap-x-10 sm:gap-x-12 gap-y-8">
+          <div className="flex flex-col shrink-0">
           <div className="flex gap-10">
             <div>
               <p style={{ fontFamily: enDisplay, fontWeight: 700, fontSize: "clamp(1.6rem,2.4vw,2.1rem)", color: "#D14B4B", lineHeight: 1, letterSpacing: "0.06em" }}>{valid}</p>
@@ -721,10 +749,11 @@ function ElectionResult({ e }: { e: Election }) {
               </div>
             )}
           </div>
-          <CandidatesBox candidates={e.candidates} />
-          <p className="w-full" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.72rem", letterSpacing: track("0.08em"), color: "#ffffff", opacity: 0.6 }}>
+          <p className="mt-6" style={{ fontFamily: zhFont, fontWeight: 500, fontSize: "0.72rem", letterSpacing: track("0.08em"), color: "#ffffff", opacity: 0.6, lineHeight: 1 }}>
             {tx.source}{source}
           </p>
+          </div>
+          <CandidatesBox candidates={e.candidates} groups={candGroups} />
         </div>
       )}
 
@@ -780,7 +809,7 @@ function ElectionResult({ e }: { e: Election }) {
         </div>
 
         {/* 右下：參選人（右緣對齊上方票數的個位數） */}
-        <CandidatesBox candidates={e.candidates} />
+        <CandidatesBox candidates={e.candidates} groups={candGroups} />
       </div>
       </>)}
     </div>

@@ -21,7 +21,7 @@
 //             ★ 查無票數時：只填 candidates（參選人），不填 agree／disagree／electorate，
 //               畫面會自動改顯示「參選人＋查無票數」的簡化面板（範例見第 46 屆 P46）。
 //             ★ 多組候選人競選（不是同意／不同意）：改填 groups（各組得票），不填 agree／disagree，
-//               長條會改成「一號候選組／二號候選組…」各組票數（範例見第 45 屆 P45）。
+//               長條會改成「一號候選人／二號候選人…」各組票數（範例見第 45 屆 P45）。
 //               有填 electorate 才會顯示投票率環；沒填就只顯示有效票／無效票。
 //
 // ★ 陣列 PRESIDENTS 請由「新 → 舊」排序（畫面預設顯示第一個＝現任）。任期由屆數自動推算。
@@ -51,8 +51,8 @@ export type Dept = {
 export type Candidate = { n: string; c: string }; // 參選人：n=姓名, c=系級（如 B12）
 // 多組候選人競選時，每一組的得票（長條依陣列順序由上到下排列）
 export type VoteGroup = {
-  label: string; // 組別名稱，如 "一號候選組"
-  labelEn?: string; // 組別名稱（英文版），如 "Ticket 1"
+  label: string; // 組別名稱，如 "一號候選人"
+  labelEn?: string; // 組別名稱（英文版），如 "Candidate 1"
   votes: number; // 得票數
   members?: Candidate[]; // 該組參選人（可省略；有填會把姓名顯示在長條標題旁），如 [{ n: "劉卉馨", c: "B06" }]
 };
@@ -188,7 +188,7 @@ const P52: President = {
   cls: "B12",
   img: "52pres.png",
   photoBy: "self", // 照片由會長本人提供
-  photo: { y: 50, zoom: 0.8, fade: 2 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
+  photo: { y: 50, zoom: 0.8, fade: 60 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro:
     "第 52 屆系學會由會長曾柏翰領軍，以打造「不一樣的系學會」為核心願景，帶領系學會重新回歸由大三學生擔任會長領導的傳統。任內追求讓同學們更有感於系學會的存在，包含爭取開放學輔室冷氣使用權限、建立學生交流版社群，並為回應系上同學的期望，成功復辦睽違四年的圖資之夜。組織方面，本屆整併公關、行宣、美宣為「形象宣傳部」，並獨立出專責文書財務的「行政部」，同時廣招大一新血使團隊擴充至 40 人規模，期望讓每位圖資人無論能力或天賦，都能在系學會找到屬於自己的一席之地；此外，本屆團隊亦致力於築起學生與教職員之間的橋樑，加強系學會與教授群的緊密連結，爭取更多教授們的參與和指導。",
   introEn:
@@ -480,7 +480,7 @@ const P47: President = {
   roman: "PEI-HUA, FANG",
   cls: "B08",
   img: "47pres.png",
-  photo: { y: 10, zoom: 0.95, fade: 0 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
+  photo: { y: 10, zoom: 0.95, fade: 30 }, // ★ 照片微調：y 正值往下／zoom 放大縮小／fade 越小淡出越多
   intro: "第 47 屆系學會由會長方沛樺帶領，正值疫情全面升溫、校園實體活動幾近停擺的嚴峻考驗。面對實體活動無法如期推展與頻繁的防疫限制，團隊主要致力於維持系務的基本運轉，努力在實體與線上過渡期間扮演系辦與同學間的溝通橋樑，守護系學會日常自治機能，默默陪伴系上度過這段充滿不確定性的非常時期。",
   introEn: "The 47th association, led by President Pei-Hua Fang, faced the severe challenge of a campus where in-person activities were nearly halted due to the pandemic. With events unable to proceed and frequent restrictions, the team focused on keeping basic operations running, acting as a bridge between the department office and students during the transition between in-person and online activities, quietly supporting the department through this uncertain time.",
   depts: [
@@ -539,7 +539,7 @@ const P46: President = {
   roman: "SHIH-YEN, CHOU",
   cls: "B07",
   img: "46pres.png",
-  photo: { y: 15, zoom: 0.88, fade: 10 },
+  photo: { y: 15, zoom: 0.88, fade: 30 },
   intro: "第 46 屆系學會由會長周示嚴領軍，任內秉持跳脫框架、大膽創新的精神，致力於為系學會注入耳目一新的氣象。在活動規劃上，團隊不侷限於傳統框架，積極策劃許多別具特色的創新項目，不僅開設兼具實用與美學的「攝影課程」豐富同學課餘技能，更跨系合辦充滿話題與活力的「四系啤酒節」，為系上開拓前所未有的社交與娛樂體驗。在活潑多元的活動之外，本屆對於學術推廣亦傾注極大心力，用心策劃杜鵑花節系所介紹與展覽內容，其所留下的豐富展示資源更成為後續多屆傳承沿用的重要基石，展現出動靜皆宜、兼具創意活力與實質傳承的團隊風範。",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "鄭以平", c: "B07" }] },
@@ -591,7 +591,7 @@ const P45: President = {
   cls: "B06",
   img: "45pres.png",
   photo: { y: 30, zoom: 0.8, fade: 20 },
-  intro: "",
+  intro: "第 45 屆系學會由會長劉卉馨帶領，任期內秉持穩健務實的運作方針，致力於延續系學會的優良傳統與日常自治機能。在活動規劃與系所推廣上，團隊循序推進各項歷年經典活動以維繫系胞情誼，並用心籌辦杜鵑花節系所博覽會，向高中學子完整介紹圖資系的專業特色與未來發展；整屆團隊以踏實守成、穩定推進的步調完成各項常態系務，在平穩中持續陪伴系上同學度過充實的一年。",
   depts: [
     { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "李柔", c: "B06" }] },
     { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "陳毓介", c: "B06" }, { n: "梁容榕", c: "B06" }] },
@@ -625,16 +625,67 @@ const P45: President = {
   ],
   // ↓↓↓ 兩組候選人競選：用 groups 填各組得票（不是同意／不同意）↓↓↓
   election: {
+    date: "2018.06.27",
     groups: [
-      { label: "一號候選組", labelEn: "Ticket 1", votes: 86, members: [{ n: "劉卉馨", c: "B06" }, { n: "李柔", c: "B06" }] }, // 當選
-      { label: "二號候選組", labelEn: "Ticket 2", votes: 11, members: [{ n: "邱亞樵", c: "B06" }, { n: "陳毓介", c: "B06" }] },
+      { label: "一號候選人", labelEn: "Candidate 1", votes: 86, members: [{ n: "劉卉馨", c: "B06" }, { n: "李柔", c: "B06" }] }, // 當選
+      { label: "二號候選人", labelEn: "Candidate 2", votes: 11, members: [{ n: "邱亞樵", c: "B06" }, { n: "陳毓介", c: "B06" }] },
     ],
     invalid: 2, // 廢票
     // TODO: 選舉人數、投票日期查到再補（electorate: 數字, date: "YYYY.MM.DD"）；補上 electorate 就會出現投票率環
     candidates: [
-      // TODO: 一號候選組（當選）名單請確認；目前比照當選的正副會長填寫
+      // TODO: 一號候選人（當選）名單請確認；目前比照當選的正副會長填寫
       { n: "劉卉馨", c: "B06" }, // 會長參選人
       { n: "李柔", c: "B06" }, // 副會長參選人
+    ],
+  },
+};
+
+// ── 第 44 屆：完整團隊名單（取自「106學年度 台大圖資 系學會 幹部名單」貼文；配色比照第 45、46 屆）──
+// 每個部門第一位＝部長，其後為副部長／組長。
+// 「攝影組」「社群行銷組」屬於「行銷與宣傳部」（行宣部），組長列在部長之後。
+// 「總務長」放在 GEN（英文版顯示 General Affairs）；「自治部」沿用 SG（學生自治部）的代號與配色。
+// ⚠ TODO: 貼文沒有寫系級，以下系級暫比照會長填 B05，請再確認。簡介 intro 日後可再補。
+const P44: President = {
+  gen: 44,
+  name: "黃傲天",
+  roman: "AO-TIEN, HUANG",
+  cls: "B05",
+  img: "44pres.png",
+  intro: "第 44 屆系學會由會長黃傲天領軍，任期中以極高的執行力與資訊傳遞效率，寫下近屆極具代表性且備受肯定的輝煌一頁。本屆格外重視系上學生與教授、系辦之間的雙向連結，不僅第一時間於粉專同步更新系務會議重點與系辦重要公告，更在選課期間即時整理並推播各類選課動態，成為系上同學最信賴的資訊樞紐。在活動與職涯拓展上，團隊在穩健籌辦歷年傳統活動之餘，更積極推動多元藝文與產業交流，不僅舉辦充滿氛圍的「電影之夜」豐富系上藝文氣息，更打破框架帶領同學走進知名新創社群平台 Dcard 進行企業參訪，讓同學得以一窺網路產業的實務樣貌，展現出兼具資訊透明度、藝文深度與前瞻視野的卓越團隊風範。",
+  depts: [
+    { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "何佩瑜", c: "B05" }] },
+    { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "陳可耘", c: "B05" }] },
+    { en: "PR", zh: "公關部", color: C.PR, members: [{ n: "余采嬙", c: "B05" }] }, // 部長
+    { en: "ACA", zh: "學術部", color: C.ACA, members: [{ n: "蘇盈禎", c: "B05" }] }, // 部長
+    { en: "SG", zh: "自治部", color: C.SG, members: [{ n: "吳盼惟", c: "B05" }] }, // 部長
+    {
+      en: "EVE", zh: "活動部", color: C.EVE, members: [
+        { n: "田聖瑋", c: "B05" }, // 部長
+        { n: "蔡馥亘", c: "B05" }, // 副部長
+      ],
+    },
+    { en: "SP", zh: "體育部", color: C.SP, members: [{ n: "呂沅澤", c: "B05" }] }, // 部長
+    {
+      en: "MKT", zh: "行宣部", color: C.MKT, members: [
+        { n: "蔡宜樺", c: "B05" }, // 部長（行銷與宣傳部長）
+        { n: "周芸瑄", c: "B05" }, // 攝影組長
+        { n: "吳聲恩", c: "B05" }, // 社群行銷組長
+      ],
+    },
+    {
+      en: "ART", zh: "美宣部", color: C.IMA, members: [
+        { n: "張育萱", c: "B05" }, // 部長
+        { n: "呂文", c: "B05" }, // 副部長
+      ],
+    },
+    { en: "GEN", zh: "總務", color: C.GEN, members: [{ n: "吳家瑜", c: "B05" }] }, // 總務長
+  ],
+  // ↓↓↓ 查無票數：只填參選人 → 畫面顯示「參選人＋查無票數」簡化面板（比照第 46 屆 P46）↓↓↓
+  //     日後找到數字，直接補上 date / agree / disagree / electorate 就會變回完整面板。
+  election: {
+    candidates: [
+      { n: "黃傲天", c: "B05" }, // 會長參選人
+      { n: "何佩瑜", c: "B05" }, // 副會長參選人
     ],
   },
 };
@@ -653,7 +704,7 @@ export const PRESIDENTS: President[] = ([
   P47, //                                        學年109 · 會長 方沛樺 · B08106010（含完整團隊名單＋簡介）
   P46, //                                        學年108 · 會長 周示嚴 · B07106010（含完整團隊名單；查無票數）
   P45, //                                        學年107 · 會長 劉卉馨 · B06106023（含完整團隊名單）
-  pres(44, "黃傲天", "B05", "AO-TIEN, HUANG"), // 學年106 · 會長 · B05106008
+  P44, //                                        學年106 · 會長 黃傲天 · B05106008（含完整團隊名單）
   pres(43, "史修竹", "B02", "HSIU-CHU, SHIH"), // 學年105 · 會長 · B02106009
   pres(42, "楊宜瑄", "B02", "YI-HSUAN, YANG"), // 學年104 · 會長 · B02106004
   pres(41, "邱祥兒", "B01", "HSIANG-ERH, CHIU"), // 學年103 · 會長 · B01106032
