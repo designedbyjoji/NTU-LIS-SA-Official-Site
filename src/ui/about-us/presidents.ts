@@ -693,6 +693,50 @@ const P44: President = {
   },
 };
 
+// ── 第 43 屆：完整團隊名單（取自「105學年度系學會幹部名單」貼文；配色比照第 44～46 屆）──
+// 每個部門第一位＝部長，其後為副部長。「總務長」比照第 44 屆放在 GEN（英文版顯示 General Affairs）。
+// ⚠ TODO: 貼文沒有寫系級，以下系級暫比照會長填 B02，請再確認。簡介 intro、選舉結果 election 日後可再補。
+const P43: President = {
+  gen: 43,
+  name: "史修竹",
+  roman: "HSIU-CHU, SHIH",
+  cls: "B02",
+  img: "43pres.png",
+  photo: { y: 10, zoom: 0.9, fade: 30 },
+  intro: "第 43 屆系學會由會長史修竹領軍，以充沛的活動能量與極高的參與熱度，為系上營造出緊密熱絡的大家庭氛圍。在活動規劃上，團隊橫跨多元面向、動靜皆宜，不僅用心籌辦展現系所特色與凝聚力的「圖資週」、推廣運動風氣的「小圖盃」體育賽事，也兼顧學術交流與充滿節慶溫度的聖誕主題活動；憑藉豐富且貼近同學喜好的企劃內容，各項活動均獲得系胞的熱烈響應與高度參與，成功拉近各年級之間的情感距離，為系學會寫下充滿活力與向心力的精彩篇章。",
+  introEn: "Led by President Hsiu-Chu Shih, the 43rd association created a close-knit and lively atmosphere within the department through abundant activities and high participation. The team organized diverse events, from the Azalea Festival showcasing the department's unique features and cohesion, to the 'Little LIS Cup' promoting sportsmanship, as well as academic exchanges and festive Christmas-themed activities. With rich and engaging content tailored to students' interests, these events received enthusiastic responses and high participation, successfully bridging connections across different year levels and leaving a vibrant and cohesive legacy for the association.",
+  depts: [
+    { en: "VP", zh: "副會長", color: C.VP, members: [{ n: "廖弘州", c: "B02" }] },
+    { en: "SEC", zh: "執秘", color: C.SEC, members: [{ n: "胡珈瑛", c: "B02" }] }, // 執行秘書
+    { en: "EVE", zh: "活動部", color: C.EVE, members: [{ n: "林俐", c: "B02" }] }, // 部長
+    { en: "ACA", zh: "學術部", color: C.ACA, members: [{ n: "王藝翔", c: "B02" }] }, // 部長
+    { en: "PR", zh: "公關部", color: C.PR, members: [{ n: "陳家荷", c: "B02" }] }, // 部長
+    { en: "ART", zh: "美宣部", color: C.IMA, members: [{ n: "蘇逸涵", c: "B02" }] }, // 部長
+    {
+      en: "MKT", zh: "行宣部", color: C.MKT, members: [
+        { n: "張家瑄", c: "B02" }, // 部長
+        { n: "張煜柔", c: "B02" }, // 副部長
+      ],
+    },
+    { en: "SP", zh: "體育部", color: C.SP, members: [{ n: "廖昱甄", c: "B02" }] }, // 部長
+    { en: "GEN", zh: "總務", color: C.GEN, members: [{ n: "吳霏", c: "B02" }] }, // 總務長
+  ],
+  election: {
+    date: "2016.06.08",
+    groups: [
+      { label: "一號候選人", labelEn: "Candidate 1", votes: 44, members: [{ n: "謝亮瑜", c: "B02" }, { n: "林子涵", c: "B04" }] }, // 當選
+      { label: "二號候選人", labelEn: "Candidate 2", votes: 67, members: [{ n: "史修竹", c: "B06" }, { n: "廖弘州", c: "B06" }] },
+    ],
+    invalid: 2, // 廢票
+    // TODO: 選舉人數、投票日期查到再補（electorate: 數字, date: "YYYY.MM.DD"）；補上 electorate 就會出現投票率環
+    candidates: [
+      // TODO: 一號候選人（當選）名單請確認；目前比照當選的正副會長填寫
+      { n: "劉卉馨", c: "B06" }, // 會長參選人
+      { n: "李柔", c: "B06" }, // 副會長參選人
+    ],
+  },
+};
+
 // ── 全部屆數（新 → 舊）。學年 115＝第 53 屆（現任），學年 114＝第 52 屆，往前每學年一屆，學年 94＝第 32 屆。──
 // 第 53 屆＝民國115~116（2026.07~2027.07）；第 52 屆＝民國114~115（2025.07~2026.07）；第 32 屆＝民國94~95（2005.07~2006.07）。
 // 頁面預設顯示陣列第一個（＝現任第 53 屆）。想補簡介/團隊名單：把該屆改成完整物件（可參考 P52 的寫法）。
@@ -708,7 +752,7 @@ export const PRESIDENTS: President[] = ([
   P46, //                                        學年108 · 會長 周示嚴 · B07106010（含完整團隊名單；查無票數）
   P45, //                                        學年107 · 會長 劉卉馨 · B06106023（含完整團隊名單）
   P44, //                                        學年106 · 會長 黃傲天 · B05106008（含完整團隊名單）
-  pres(43, "史修竹", "B02", "HSIU-CHU, SHIH"), // 學年105 · 會長 · B02106009
+  P43, //                                        學年105 · 會長 史修竹 · B02106009（含完整團隊名單）
   pres(42, "楊宜瑄", "B02", "YI-HSUAN, YANG"), // 學年104 · 會長 · B02106004
   pres(41, "邱祥兒", "B01", "HSIANG-ERH, CHIU"), // 學年103 · 會長 · B01106032
   pres(40, "王泓琦", "B00", "HUNG-CHI, WANG"), // 學年102 · 會長 · B00106003
