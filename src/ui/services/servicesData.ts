@@ -228,16 +228,19 @@ export const BENTO: Cell[] = [
     note: false,
   },
 
-  // 聖誕大會
+  // 聖誕活動
   {
-    type: "service", dept: "eve", slug: "xmas", zh: "聖誕大會",
+    type: "service", dept: "eve", slug: "xmas", zh: "聖誕活動",
     nameEn: "Christmas Special",
     gc: "9 / span 2", gr: "1",
     en: "CHRISTMAS SPECIAL",
     intro:
-      "歲末年終最溫暖浪漫的系級派對！自前年首度登場並大獲好評的「聖誕大會」，已經成為圖資人每年十二月最期待的溫馨盛典；活動現場不僅準備了讓人食指大動的豐盛美食與點心，更安排了充滿驚喜的經典交換禮物環節，以及讓大家大展歌喉的歡樂歡唱時光！在充滿節慶氛圍的冬夜裡，卸下期末前夕的課業壓力，與身邊的同學和學長姐齊聚一堂，用美食、音樂與滿滿的笑聲，為這一年畫下最溫暖難忘的句點！",
+      "歲末年終最溫暖浪漫的系級派對！自前年首度登場並大獲好評的「聖誕活動」，已經成為圖資人每年十二月最期待的溫馨盛典；活動現場不僅準備了讓人食指大動的豐盛美食與點心，更安排了充滿驚喜的經典交換禮物環節，以及讓大家大展歌喉的歡樂歡唱時光！在充滿節慶氛圍的冬夜裡，卸下期末前夕的課業壓力，與身邊的同學和學長姐齊聚一堂，用美食、音樂與滿滿的笑聲，為這一年畫下最溫暖難忘的句點！",
     introEn:
       "The warmest department party of the year! Since its debut two years ago, the Christmas Party has become what LIS students look forward to most every December — plenty of food and treats, a classic gift exchange and a karaoke session. Forget finals for a night and end the year with friends, music and lots of laughter.",
+    href: "https://docs.google.com/forms/d/1qRojp7kt6c-aB3WjZq9fYuPQX0Z089TJ_Wrny0BXeNs/viewform",
+    dest: "聖誕小聚報名表單",
+    destEn: "Christmas Special sign-up form",
   },
 
   // 新生迎新

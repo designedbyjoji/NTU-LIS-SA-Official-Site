@@ -27,7 +27,7 @@
 //           每年活動名稱可以隨便改，只要 service 填對，圖片就一定抓得到。
 //           省略 → 程式改用標題關鍵字自動猜；猜不到就不放圖。
 //           可用的 slug（活動相關）：
-//             orientation 新生迎新   camp 迎新宿營    bbq 系烤活動     xmas 聖誕大會
+//             orientation 新生迎新   camp 迎新宿營    bbq 系烤活動     xmas 聖誕活動
 //             lis-night 圖資之夜    lis-week 圖資週   alumni 系友講座  corp 企業參訪
 //             azalea 杜鵑花節       lis-cup 小圖盃    ooty 系服訂購    textbook 教科書代訂
 //   image?  ★ 這場活動「專屬」的首頁卡片圖片（可省略）。

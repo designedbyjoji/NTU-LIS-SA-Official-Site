@@ -46,7 +46,7 @@ const PAGE_TEXT = {
       "current-team": { title: zhTW.nav.team, description: "臺大圖資系學會現任團隊：正副會長與行政、活動、學術、形象宣傳、體育五大部門成員。" },
       presidents: { title: zhTW.nav.presidents, description: "國立臺灣大學圖書資訊學系系學會歷屆會長名單與傳承。" },
       news: { title: zhTW.nav.announcements, description: "臺大圖資系學會最新公告：招募、選舉、交接、學輔室與各項系上活動消息。" },
-      calendar: { title: zhTW.nav.calendar, description: "臺大圖資系學會行事曆：迎新、系烤、聖誕大會、圖資之夜、小圖盃等系上活動時間與地點。" },
+      calendar: { title: zhTW.nav.calendar, description: "臺大圖資系學會行事曆：迎新、系烤、聖誕活動、圖資之夜、小圖盃等系上活動時間與地點。" },
       "lis-cup": { title: "2026 小圖盃完整賽程", description: "2026 臺大圖資系小圖盃：羽球（11/17 臺大新體 1F 多功能球場）與排球（11/29 臺大排球場）比賽時間、地點與各組對戰表。" },
       services: { title: zhTW.nav.departments, description: "臺大圖資系學會提供的各項服務：系櫃租借、學輔室、教科書代訂、系服、系隊補助、迎新與各類活動。" },
       resources: { title: zhTW.nav.resources, description: "臺大圖資系學會整理的學習資源：選課攻略、課程地圖與圖資系相關學術資源。" },
