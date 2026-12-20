@@ -289,7 +289,8 @@ export const EVENTS: CalEvent[] = [
       "On the eve of Christmas, the LIS Student Association invites everyone to a small gathering in the department building.\n" +
       "Enjoy the warm Christmas atmosphere, exchange gifts, play games and have snacks!\n" +
       "Everyone is welcome to bring friends along!",
-    signup: false,
+    signup: true,
+    signupUrl: "https://docs.google.com/forms/d/1qRojp7kt6c-aB3WjZq9fYuPQX0Z089TJ_Wrny0BXeNs/viewform",
   },
   {
     title: "杜鵑花節 2027",

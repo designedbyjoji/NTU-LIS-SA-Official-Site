@@ -36,6 +36,7 @@ import battleLA2026 from "@/imports/latest/battleLA2026.png";
 import lisCup2026badminton from "@/imports/latest/lisCup2026badminton.png";
 import LISSAofficialsite from "@/imports/latest/LISSAofficialsite.svg";
 import midtermReading2026 from "@/imports/latest/midtermReading2026.png";
+import xmasGathering2026 from "@/imports/latest/xmasGathering2026.png";
 
 const lisCupVolleyballRulesPdf = new URL(
   "../../imports/latest/2026 小圖盃排球規章.pdf",
@@ -73,6 +74,40 @@ export type Announcement = {
 };
 
 export const ANNOUNCEMENTS: Announcement[] = [
+  {
+    slug: "christmas-gathering-2026",
+    category: "活動部",
+    categoryEn: "Events",
+    title: "聖誕小聚開放報名：一起在學輔室過聖誕！",
+    titleEn: "Christmas Special 2026: Sign-ups Now Open!",
+    author: "臺大圖資系學會",
+    authorEn: "NTU LIS Student Association",
+    date: "2026.12.20",
+    excerpt: "期末奮鬥的同時，聖誕節也悄悄來臨啦！12/24（四）晚上來學輔室參加聖誕小聚，和系上朋友一起做薑餅屋、包水果大福、玩遊戲，感受滿滿的聖誕氛圍！",
+    excerptEn: "Christmas is sneaking up on us in the middle of finals season! Join us in the Student Lounge on the evening of Dec. 24 (Thu) to build gingerbread houses, make fruit daifuku and play games with friends from the department.",
+    paragraphs: [
+      "叮叮噹～叮叮噹～🔔 在為期末奮鬥的同時，聖誕節也悄悄來臨啦！想要和系上的朋友們一起感受聖誕氛圍嗎？那就快來參加 12/24（四）系上的聖誕小聚吧 🎄✨⛄️",
+      "當天可以和大家一起薑餅屋 DIY、包水果大福、玩遊戲等等，也可以自由選擇要不要交換禮物 🎁 在期末前夕暫時放下課業壓力，和同學、學長姐一起度過溫暖的聖誕夜！",
+      "🕒 活動時間：12/24（四）18:00 – 21:00",
+      "🏫 活動地點：圖資系館學輔室",
+      "💰 活動費用：系學會會員 50 元；非系學會會員 100 元",
+      "歡迎大家一起來玩！快點擊下方按鈕填寫表單報名吧！",
+    ],
+    paragraphsEn: [
+      "Jingle bells, jingle bells 🔔 While we're all battling through finals, Christmas has quietly arrived! Want to soak up the holiday spirit with friends from the department? Then come to our Christmas Special on Dec. 24 (Thu) 🎄✨⛄️",
+      "We'll be building gingerbread houses, wrapping fruit daifuku and playing games together. A gift exchange is also on the table, and joining it is completely up to you 🎁 Take a break from studying and spend a cozy Christmas Eve with classmates and seniors!",
+      "🕒 Time: Dec. 24 (Thu), 6:00 – 9:00 p.m.",
+      "🏫 Location: Student Lounge, LIS Dept. Building",
+      "💰 Fee: NT$50 for LISSA members; NT$100 for non-members",
+      "Everyone is welcome! Click the button below to sign up.",
+    ],
+    image: xmasGathering2026,
+    imageCaption: "聖誕小聚（圖／杜芸非、石馨予）",
+    imageCaptionEn: "Christmas Special 2026 (Image: NTU LIS Student Association)",
+    links: [
+      { label: "立即報名", labelEn: "Sign Up", href: "https://docs.google.com/forms/d/1qRojp7kt6c-aB3WjZq9fYuPQX0Z089TJ_Wrny0BXeNs/viewform" },
+    ],
+  },
   {
     slug: "midterm-reading-2026",
     category: "學會公告",
